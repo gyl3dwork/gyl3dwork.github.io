@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>型钢悬挑脚手架 · 帮助</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#5b6673; --line:#e3e8ef; --bg:#ffffff; --soft:#f6f8fb;
+    --accent:#2563eb; --ok:#12886a; --warn:#b4700a; --bad:#c02b2b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.75 "Microsoft YaHei","Segoe UI",system-ui,sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 32px 72px;}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:.2px}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  h2{font-size:17px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h2 .no{color:var(--accent);font-weight:700;margin-right:8px}
+  h3{font-size:14.5px;margin:20px 0 6px;color:#111827}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:3px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:var(--soft);font-weight:600;color:#374151;white-space:nowrap}
+  td.n{white-space:nowrap;color:var(--sub)}
+  code{background:#f1f4f8;border-radius:4px;padding:1px 5px;font-size:12.5px;
+       font-family:"Cascadia Mono",Consolas,monospace}
+  .box{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--soft);
+       border-radius:6px;padding:10px 14px;margin:14px 0}
+  .box.warn{border-left-color:var(--warn)}
+  .box.bad{border-left-color:var(--bad)}
+  .box b{color:#111827}
+  .tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:11.5px;line-height:19px;
+       background:#e8f0ff;color:var(--accent);vertical-align:2px}
+  .tag.ok{background:#e3f4ee;color:var(--ok)}
+  .tag.warn{background:#fdf0da;color:var(--warn)}
+  .tag.bad{background:#fbe6e6;color:var(--bad)}
+  figure{margin:16px 0}
+  figure img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+  figcaption{color:var(--sub);font-size:12px;margin-top:6px}
+  .kv{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;color:#0f172a}
+  .toc{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:var(--soft)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc ol{margin:6px 0 0 20px}
+  hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+  .foot{color:var(--sub);font-size:12px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>型钢悬挑脚手架</h1>
+<p class="lead">JGJ 130-2011 第 5.6 节（型钢悬挑脚手架计算）＋ 第 6.10.5 条（悬挑钢梁锚固构造）· 模块键 <code>CantileverScaffold</code></p>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#scope">算什么、不算什么</a></li>
+    <li><a href="#map">界面地图</a></li>
+    <li><a href="#params">参数逐条说明</a></li>
+    <li><a href="#tabs">五个页签分别看什么</a></li>
+    <li><a href="#model">计算模型与公式</a></li>
+    <li><a href="#case">完整算例：从填参到出计算书</a></li>
+    <li><a href="#trap">八个常见坑</a></li>
+    <li><a href="#code">与规范条文、图号的对应</a></li>
+  </ol>
+</div>
+
+<h2 id="scope"><span class="no">1</span>算什么、不算什么</h2>
+
+<p>悬挑架的传力链是：脚手板 → 纵向水平杆 → 横向水平杆 → 立杆 → <b>型钢悬挑梁</b> → 楼板锚固／卸荷构件。本模块负责链条上「型钢梁及其支承」这一段，立杆以上的架体验算直接复用作业脚手架模块的同一套计算（参数共用）。</p>
+
+<table>
+  <tr><th style="width:32%">5.6.1 要求</th><th>本程序的处理</th></tr>
+  <tr><td>型钢梁抗弯强度</td><td>验算行 13　σ = M<sub>max</sub>/W<sub>n</sub> ≤ f（205 N/mm²）</td></tr>
+  <tr><td>型钢梁整体稳定</td><td>验算行 14　M<sub>max</sub>/(φ<sub>b</sub>·W) ≤ f，φ<sub>b</sub> 按 GB 50017-2017 附录 C.0.4 现算</td></tr>
+  <tr><td>型钢梁挠度</td><td>验算行 16　[v] = 2l/250（表 5.1.8 注：悬挑取悬伸长度的 2 倍）</td></tr>
+  <tr><td>锚固件及锚固连接强度</td><td>验算行 17（6.10.5 固定段比例）、18（U 形拉环抗拉）、19（压点处楼板局部受压）</td></tr>
+  <tr><td>型钢梁下建筑结构承载力</td><td>只做<b>局部受压</b>（1.35·f<sub>c</sub>）；梁板整体抗弯抗剪须由结构设计按 GB 50010 复核</td></tr>
+</table>
+
+<div class="box warn">
+  <b>不做的事（别指望它替你兜底）：</b>
+  <ul>
+    <li><b>楼板配筋</b>——5.6.8 要求压点处楼板无上层钢筋时配置负弯矩钢筋，本程序只提示、不算配筋。</li>
+    <li><b>锚固构造尺寸的图形化</b>——穿墙（图 6.10.5-2）与楼面（图 6.10.5-3）只在口径说明里区分，出图按楼面构造画。</li>
+    <li><b>型钢梁与结构的连接焊缝、螺栓</b>——按 5.6 节不属于计算项，须在专项方案里另出节点大样。</li>
+  </ul>
+</div>
+
+<h2 id="map"><span class="no">2</span>界面地图</h2>
+
+<figure>
+  <img src="ui-overview.png" alt="型钢悬挑脚手架界面">
+  <figcaption>左：五段参数面板（几何／锚固件／卸荷／支承楼板／上部架体）。右：当前口径卡片 + 结构验算页签。底部状态栏给出"全部满足／存在超限项 + 控制项 + 关键量"。</figcaption>
+</figure>
+
+<ul>
+  <li><b>顶部工具栏</b>：<code>计算</code>（外壳统一发起）、<code>导出计算书</code>、<code>参数复位</code>、<code>帮助</code>。参数一改结果区会留旧值，<b>必须点计算</b>才刷新——这是刻意的，避免你改到一半看到中间状态。</li>
+  <li><b>当前口径卡片</b>：把这一算例"按什么口径算"一次说清——主规范、分项系数 γ<sub>0</sub>、各几何符号取值、型钢总长与下料长度、锚固点与卸荷点。写方案时照着这段抄即可，不必回头猜符号。</li>
+  <li><b>状态栏</b>：<span class="tag ok">全部满足</span> 或 <span class="tag bad">存在超限项</span>，并直接点名<b>控制项</b>（利用率最高的那一行）与它的利用率。判断"方案卡在哪"看这一行就够。</li>
+</ul>
+
+<h2 id="params"><span class="no">3</span>参数逐条说明</h2>
+
+<h3>一、型钢悬挑梁与几何</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:11%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>型钢规格</td><td class="n">I16 工字钢</td><td>内置工字钢 I10~I25、槽钢 [10~[22b 等。选型时先看抗弯利用率，再看挠度——悬挑梁常常是<b>挠度控制</b>而不是应力控制。</td></tr>
+  <tr><td>悬挑长度 <code>l_c1</code></td><td class="n">1.60 m</td><td>型钢<b>悬挑端端面</b>至板边的距离。注意不是"到外立杆"的距离：外立杆在内侧，梁端还要留 ≥100 mm 余量（见坑 4）。</td></tr>
+  <tr><td>锚固长度 <code>L_c</code></td><td class="n">1.70 m</td><td>两组 U 形筋组中心至板边支承点的距离，即图 5.6.5 的<b>简支跨度</b>。它同时是锚固拉力的力臂（N<sub>m</sub> = M/L_c），所以这个数直接决定锚固件吃不吃力。<br><b>6.10.5 硬性关系</b>：固定段（L_c + 端头 0.30）≥ 1.25·l_c1，即 <span class="kv">L_c ≥ 1.25·l_c1 − 0.30</span>。输入框下方实时给判定，超限时变红加粗，验算行 17 同时判不满足。</td></tr>
+  <tr><td>内立杆距板边 <code>l_c3</code></td><td class="n">0.20 m</td><td>内立杆轴线到板边的距离，一般 200 mm（避开板边、留出踢脚与安全网空间）。外立杆位置由它 + 排距 B 推出：l_c2 = l_c3 + B = 1.25 m。</td></tr>
+  <tr><td>左伸长值</td><td class="n">0.30 m</td><td>锚固点到型钢左端端部的长度，<b>不小于 300 mm</b>（图 6.10.5-2／6.10.5-3 的端头长度），小于 300 直接报参数错误。两组 U 形筋按 <b>200 mm</b> 间距（图注尺寸）居中布置在锚固点两侧。</td></tr>
+</table>
+
+<div class="box">
+  <b>l_c1、L_c、左伸长三者的几何关系</b>：型钢总长 = 左伸长 + L_c + l_c1（默认 0.30 + 1.70 + 1.60 = <b>3.60 m</b>），下料按 0.5 m 模数向上取（<b>4.00 m</b>）。6.10.5 说的"固定段"就是左伸长 + L_c 这一整段——它必须压得住悬挑段，比例 1.25 倍。
+</div>
+
+<h3>二、锚固件（5.6.6 / 5.6.7）</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:11%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>锚固件型式</td><td class="n">U 形钢筋拉环</td><td>U 形拉环（预埋）／对拉螺栓（穿墙）。型式只影响备注里的构造提示，抗拉算式相同。</td></tr>
+  <tr><td>公称直径</td><td class="n">18 mm</td><td>规范要求吊环用 HPB235 且 <b>≥ 20 mm</b>（6.10.4）；用 18 时程序会在备注里提这条。直径决定有效截面 A<sub>t</sub>。</td></tr>
+  <tr><td>有效截面</td><td class="n">自动</td><td>填 0 表示按直径自动取（φ18 → 254.5 mm²）；也可手填实测值。</td></tr>
+  <tr><td>每压点数量</td><td class="n">2</td><td>5.6.6：一个拉环或一对螺栓按<b>两个截面</b>计。</td></tr>
+  <tr><td>压点总数</td><td class="n">自动</td><td>沿悬挑段布置的压点个数，参与 5.6.7 的 0.85 折减判定（压点 ≥2 处才乘 0.85）。</td></tr>
+</table>
+
+<h3>三、卸荷（钢丝绳 / 钢拉杆 / 钢管斜撑）</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:11%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>卸荷方式</td><td class="n">钢丝绳</td><td><code>无</code>／<code>钢丝绳</code>／<code>钢拉杆</code>（受拉，斜拉在型钢上方）／<code>钢管斜撑</code>（受压，撑在型钢下方）。这决定几何页签显示哪一种剖面、以及是否追加"卸荷斜撑长细比 λ"行。</td></tr>
+  <tr><td>卸荷位置</td><td class="n">板上</td><td>板上（斜拉）／板下（斜撑）。选板下时用"下支撑距型钢梁距离"，选板上时用"楼层高度"。</td></tr>
+  <tr><td>参与受力</td><td class="n">否</td><td><b>6.10.4 规定钢丝绳、钢拉杆不参与悬挑钢梁受力计算</b>，默认只按安全储备校核。勾选"参与受力（仅用于比较）"可按三支座弹性支承重算，但结果不作验算依据。<b>钢管斜撑是受压杆，会自动按参与受力算。</b></td></tr>
+  <tr><td>夹角自动</td><td class="n">是</td><td>自动时 α = arctan(竖向升高 / 水平投影)，并限制在 20°~85°；手动时直接填角度（6.10.2 图注要求 ≥45°，程序不强制、只在备注提示）。</td></tr>
+  <tr><td>楼层高度</td><td class="n">3.00 m</td><td><b>板上斜拉</b>时的竖向升高：拉杆／钢丝绳从型钢吊点往上锚到上一层的距离，一般取层高。改了它夹角、斜长、索力一起变。</td></tr>
+  <tr><td>下支撑距型钢梁距离</td><td class="n">3.00 m</td><td><b>板下斜撑</b>时的竖向降低：下撑点不一定正好落在下层楼面，这里按实际支承面填。</td></tr>
+  <tr><td>下撑点距梁端</td><td class="n">0.30 m</td><td>钢管斜撑上支点距型钢<b>悬挑端端部</b>的距离。这决定支座 C 的位置，也就决定梁的真实弯矩分布——不是"一定在外立杆处"。</td></tr>
+  <tr><td>吊点距梁端</td><td class="n">0.30 m</td><td>钢丝绳／拉杆下吊点距型钢悬挑端端部的距离，与上一项同理。</td></tr>
+</table>
+
+<div class="box warn">
+  <b>"参与受力"的差异有多大？</b>默认几何下不参与时 M<sub>max</sub> = 12.34 kN·m、挠度 2.7 mm；勾选参与后按三支座算，M 与挠度都明显下降。但 JGJ 130 只认不参与的口径，所以它<b>只用于比较</b>，不能写进计算书当依据。
+</div>
+
+<h3>四、支承楼板（5.6.8 / 5.6.9）</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:11%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>板厚</td><td class="n">120 mm</td><td>锚固压点所在楼板厚度，剖面图按此画板，局部受压验算的支承长度与之相关。</td></tr>
+  <tr><td>混凝土等级</td><td class="n">C30</td><td>取 f<sub>c</sub> 用于 1.35·f<sub>c</sub> 局部受压限值。拆模早期强度不足时按实际强度填。</td></tr>
+  <tr><td>边缘支承长度</td><td class="n">100 mm</td><td>型钢在板边的支承长度（压面积 = 翼缘宽 × 该长度），必须 &gt; 0。</td></tr>
+</table>
+
+<h3>五、上部架体（复用作业架口径）</h3>
+<p>这一段与作业脚手架模块是<b>同一份参数</b>：搭设高度、跨距 l<sub>a</sub>、排距 l<sub>b</sub>、步距 h、作业层数、脚手板类型、连墙件布置、剪刀撑等。型钢梁上的立杆轴力 N 就由这段算出来（默认 8.30 kN），所以改架体参数会连带改悬挑梁的弯矩与挠度。</p>
+<div class="box">
+  <b>注意</b>：这里的"搭设高度"是<b>本悬挑分段</b>的高度（从型钢梁面往上），不是整栋楼的高度。分段高度直接进立杆轴力，填错会把悬挑梁算小。
+</div>
+
+<h2 id="tabs"><span class="no">4</span>五个页签分别看什么</h2>
+
+<table>
+  <tr><th style="width:20%">页签</th><th>内容与用法</th></tr>
+  <tr><td><b>结构验算</b></td><td>20 行：第 1~12 行是上部架体（套 5.2 节），第 13 行起是悬挑结构（5.6 节）。列为 项目／依据／公式（代入数值）／需求值／限值／单位／利用率条形图／结论。点行可就地看备注里的推导细节。<br>右上角 <code>筛选</code>／<code>列选择</code> 可只看悬挑行、或隐藏公式列便于截图。</td></tr>
+  <tr><td><b>构造检查</b></td><td>三态胶囊：<span class="tag ok">满足</span> <span class="tag warn">提示</span> <span class="tag bad">不满足</span>。检查项来自作业架的构造要求（连墙件间距、剪刀撑、扫地杆、垫板…），"提示"表示不违规但现场容易走样（如连墙件贴近端部）。</td></tr>
+  <tr><td><b>悬挑段剖面</b></td><td>按当前几何动态出图：三层楼板（上一层／本层／下一层）、型钢梁、两组 U 形筋、内外立杆、卸荷构件、六道尺寸线。画布高度随楼层数自适应，超出窗口可滚动。<br>标题行右侧 <code>保存为图片</code>：按画布原始尺寸 192 dpi 白底导出 PNG，可直接贴在方案后面；计算书里内嵌的图仍是导出流程自己画的，两者互不影响。</td></tr>
+  <tr><td><b>下撑式剖面</b></td><td>卸荷方式为钢管斜撑时看这张：斜撑上支点位置由"下撑点距梁端"控制，下端落在"下支撑距型钢梁距离"的支承面上（画支座三角 + 支承面线，不画整块楼板，避免压字）。</td></tr>
+  <tr><td><b>材料数量</b></td><td>按悬挑层号分段列出型钢、U 形筋、钢丝绳／斜撑钢管、扣件等，含 0.5 m 模数的下料长度与余料。可直接导出 Excel。</td></tr>
+</table>
+
+<figure>
+  <img src="section.png" alt="悬挑段剖面">
+  <figcaption>悬挑段剖面（整张画布导出）。楼板画成空心矩形，板顶线与型钢底线对齐；U 形筋按 200 mm 间距居中于锚固点；六道尺寸线自上而下：左伸长／L_c／l_c1／卸荷点距梁端／l_c2／l_c3。</figcaption>
+</figure>
+
+<h2 id="model"><span class="no">5</span>计算模型与公式</h2>
+
+<p>型钢梁按<b>一侧外伸的简支梁</b>（图 5.6.5）计算：支座在板边的 A 点与楼板内的 B 点，跨度 <code>L_c</code>；悬挑段长 <code>l_c1</code>，其上作用内立杆 N（距板边 l_c3）、外立杆 N（距板边 l_c2）、自重 g。</p>
+
+<table>
+  <tr><th style="width:26%">项目</th><th>公式（程序实际代入的形式）</th></tr>
+  <tr><td>弯矩</td><td class="kv">M_max = N·l_c3 + N·l_c2 + 1.2·g·l_c1²/2</td></tr>
+  <tr><td>抗弯强度</td><td class="kv">σ = M_max / W_n ≤ f（205 N/mm²）</td></tr>
+  <tr><td>整体稳定</td><td class="kv">M_max / (φ_b·W) ≤ f，φ_b 按 GB 50017-2017 附录 C.0.4 算，&gt;0.6 时按 C.0.1-7 折减为 φ′_b</td></tr>
+  <tr><td>抗剪（补充）</td><td class="kv">τ = V / (h_w·t_w) ≤ f_v（125 N/mm²），腹板按平均剪应力，偏安全</td></tr>
+  <tr><td>挠度</td><td class="kv">v = Σ P·a²(3l−a)/(6EI) + q·l⁴/(8EI)，l = l_c1，[v] = 2l/250</td></tr>
+  <tr><td>锚固拉力</td><td class="kv">N_m = M_max / L_c</td></tr>
+  <tr><td>锚固件抗拉</td><td class="kv">σ = N_m / A_t ≤ f_l（50 N/mm²），A_t 按两个截面／个、压点 ≥2 处乘 0.85</td></tr>
+  <tr><td>局部受压</td><td class="kv">p = R/(b_f·a) ≤ 1.35·f_c，R = 2N + 1.2g·l_c1 + N_m</td></tr>
+  <tr><td>卸荷储备</td><td class="kv">T = N_k / sinα ≤ F_破 / 6.0（钢丝绳）或按承载力（拉杆／斜撑）</td></tr>
+  <tr><td>斜撑长细比</td><td class="kv">λ = l₀ / i ≤ 210（5.6.10 → 表 5.1.9），l₀ 取斜长、两端铰接</td></tr>
+</table>
+
+<h2 id="case"><span class="no">6</span>完整算例：从填参到出计算书</h2>
+
+<p>下面这份算例就是<b>默认参数</b>，你可以打开软件后先不动任何输入，点 <code>计算</code>，逐条对照。</p>
+
+<h3>第 1 步：把工程条件落到参数上</h3>
+<ul>
+  <li>标准层高 3.0 m，悬挑架要挑出结构边 1.6 m → <code>l_c1 = 1.60</code>。</li>
+  <li>按 6.10.5 反算锚固长度：<span class="kv">L_c ≥ 1.25×1.60 − 0.30 = 1.70 m</span>，取 1.70（输入框下方立刻显示"满足 6.10.5：固定段 2.00 m ≥ 1.25·l_c1 = 2.00 m"）。</li>
+  <li>排距 1.05 m、内立杆离板边 0.20 m → 外立杆 l_c2 = 1.25 m，端部余量 0.35 m。</li>
+  <li>型钢 I16、U 形拉环 φ18 每压点 2 个、钢丝绳卸荷板上（层高 3.0 m 自动算夹角）。</li>
+  <li>上部架体：本分段高 18 m、l<sub>a</sub> 1.5 m、l<sub>b</sub> 1.05 m、步距 1.8 m。</li>
+</ul>
+
+<h3>第 2 步：看口径卡，确认符号没串</h3>
+<p>口径卡会写成：<span class="kv">l_c1 = 1.60 | l_c2 = 1.25 | l_c3 = 0.20 | L_c = 1.70 | 左伸长 0.30 | U 形筋间距 200 | 卸荷点距梁端 0.30 | 型钢总长 3.60、下料 4.00 | 端部余量 0.35</span>。这一行既是自检，也是计算书几何段的正文。</p>
+
+<h3>第 3 步：读验算结果（关键 6 行）</h3>
+<table>
+  <tr><th>#</th><th>项目</th><th>需求值</th><th>限值</th><th>利用率</th><th>结论</th></tr>
+  <tr><td>13</td><td>型钢悬挑梁抗弯强度</td><td>87.53 N/mm²</td><td>205</td><td>42.7%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>14</td><td>整体稳定（φ<sub>b</sub>=0.965）</td><td>90.74 N/mm²</td><td>205</td><td>44.3%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>16</td><td>挠度</td><td>2.69 mm</td><td>12.8</td><td>21.0%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>17</td><td>锚固长度与悬挑长度之比</td><td>1.70 m</td><td>1.70 m</td><td>100.0%</td><td><span class="tag ok">满足（临界）</span></td></tr>
+  <tr><td>18</td><td>锚固件抗拉（A<sub>t</sub>=1018 mm²）</td><td>7.26 kN</td><td>43.26 kN</td><td>16.8%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>20</td><td>卸荷钢丝绳储备</td><td>6.96 kN</td><td>18.50 kN</td><td>37.6%</td><td><span class="tag ok">满足</span></td></tr>
+</table>
+
+<p>状态栏结论：<b>全部满足，共 20 项，控制项「锚固长度 L_c 与悬挑长度之比」100.0%</b>。这一项按几何关系恰好取到下限，因此必然 100%——它不是"算不准"，而是提醒你<b>锚固段没有余量</b>。想留余量，把 L_c 抬到 1.75 m 以上。</p>
+
+<h3>第 4 步：改一处，看连锁反应</h3>
+<table>
+  <tr><th style="width:34%">改动</th><th>会连带变什么</th></tr>
+  <tr><td>l_c1 1.60 → 2.00 m</td><td>L_c 下限升到 2.20 m（锚固比立刻判不满足，除非同时加长 L_c）；M、挠度、型钢下料长度全部上升，I16 很可能不够。</td></tr>
+  <tr><td>L_c 1.70 → 1.50 m</td><td>6.10.5 判不满足（红字 + 行 17），锚固拉力 N<sub>m</sub> 由 7.26 升到 8.23 kN，局部压应力同向上升。</td></tr>
+  <tr><td>卸荷方式 → 钢管斜撑</td><td>剖面换成「下撑式剖面」，追加行 21「卸荷斜撑长细比 λ」；默认斜长 3.27 m 时 λ ≈ 205.7（98.2%），<b>常常一跃成为控制项</b>。</td></tr>
+  <tr><td>卸荷角度自动 → 手动 45°</td><td>斜长变长、索力变大；45° 是 6.10.2 的下限，再小就别用了。</td></tr>
+</table>
+
+<figure>
+  <img src="strut-checks.png" alt="钢管斜撑工况">
+  <figcaption>把卸荷改成"钢管斜撑 + 板下"后的同一张验算表：行 21 出现"卸荷斜撑长细比 λ"，λ = 205.7、利用率 98.2%，取代锚固比成为控制项。这就是把斜撑单列成行的价值——它原来藏在卸荷行的备注里。</figcaption>
+</figure>
+
+<h3>第 5 步：出图与出书</h3>
+<ol>
+  <li>切到「悬挑段剖面」，核对楼层、U 形筋位置、尺寸线是否与实际一致；</li>
+  <li>点标题行 <code>保存为图片</code> 存一张 PNG（默认名 <code>悬挑段-悬挑段剖面.png</code>），贴进专项方案；</li>
+  <li>点顶部 <code>导出计算书</code> 生成 Word：含封面、依据、参数表、几何、逐行验算、构造检查、材料表与<b>自动插入的剖面图</b>。</li>
+</ol>
+
+<h2 id="trap"><span class="no">7</span>八个常见坑</h2>
+
+<ol>
+  <li><b>锚固段按"经验 1.5 m"填</b>——6.10.5 是 1.25 倍关系，l_c1 = 1.6 m 时 L_c 至少要 1.70 m。锚固短了最先爆的是锚固件抗拉与楼板局部受压，而且梁尾会上翘。</li>
+  <li><b>l_c1 填成"到外立杆的距离"</b>——应该是到<b>梁端端面</b>。差额就是端部余量（默认 0.35 m），填小了立杆会悬在梁外。</li>
+  <li><b>φ<sub>b</sub> 手填 1.0</b>——默认按附录 C 现算（本例 0.965）。悬挑梁自由长度大时 φ<sub>b</sub> 会明显小于 1，手填 1.0 等于把稳定验算作废。</li>
+  <li><b>端部余量不足 100 mm</b>——备注会提示。余量太小立杆没地方站，限位件也装不下。</li>
+  <li><b>把钢丝绳当受力构件</b>——6.10.4 明确不参与。勾"参与受力"只用于对比，别拿它当计算依据；真要卸荷受力就用钢管斜撑。</li>
+  <li><b>下撑点默认当在楼面上</b>——实际可能撑在更低的结构面上，用"下支撑距型钢梁距离"填真实竖向距离，否则夹角与支座位置都错。</li>
+  <li><b>左伸长填 250 mm</b>——图 6.10.5-2／6.10.5-3 端头是 300 mm，程序直接报参数错误。两组 U 形筋也固定按 200 mm 间距。</li>
+  <li><b>架体高度填整栋楼高</b>——只填本悬挑分段高度。填大了 N 变大、M 变大，看着"安全"，实际是算错对象。</li>
+</ol>
+
+<h2 id="code"><span class="no">8</span>与规范条文、图号的对应</h2>
+
+<table>
+  <tr><th style="width:30%">条文／图号</th><th>本程序落点</th></tr>
+  <tr><td>JGJ 130 5.6.1</td><td>三项必算：抗弯、稳定、挠度 + 锚固件 + 结构承载力（局部受压）</td></tr>
+  <tr><td>5.6.2 / 5.6.10</td><td>立杆轴力按分段高度算，取不组合风与组合风较大者；上部架体套 5.2 节</td></tr>
+  <tr><td>5.6.6 / 5.6.7</td><td>锚固件按两个截面计；压点 ≥2 处乘 0.85</td></tr>
+  <tr><td>5.6.8 / 5.6.9</td><td>压点处楼板局部受压 1.35·f<sub>c</sub>；负弯矩钢筋只提示</td></tr>
+  <tr><td>6.10.4</td><td>钢丝绳／钢拉杆不参与受力；吊环 HPB235 且 ≥20 mm</td></tr>
+  <tr><td><b>6.10.5</b>（图 6.10.5-2 穿墙／6.10.5-3 楼面）</td><td>固定段 ≥ 1.25·l_c1 → 行 17 + 输入框实时判定；端头 300 mm、U 形筋间距 200 mm 进几何与出图</td></tr>
+  <tr><td>图 5.6.5</td><td>简支梁 + 外伸段模型，跨度 L_c、悬挑 l_c1、l_c2、l_c3 符号口径</td></tr>
+  <tr><td>图 5.10.5-2 / 5.10.5-3</td><td>悬挑型钢中部两种做法（穿墙／非穿墙）——只在口径说明里区分，出图按楼面</td></tr>
+  <tr><td>GB 50017-2017 附录 C</td><td>φ<sub>b</sub> 现算（C.0.4 + 表 C.0.4 + C.0.1-7 折减）</td></tr>
+  <tr><td>GB 55023-2022 表 4.3.5 / JGJ 130 表 5.1.8</td><td>挠度限值口径（悬挑 2l/250）</td></tr>
+</table>
+
+<p class="foot">本帮助随程序分发（<code>Help\cantileverscaffold\index.html</code>）。算例数值与默认参数绑定，如后续调整默认值，请同步更新本页数字。</p>
+
+</div>
+</body>
+</html>

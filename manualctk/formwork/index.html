@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>满堂模板支架 · 帮助</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#5b6673; --line:#e3e8ef; --bg:#ffffff; --soft:#f6f8fb;
+    --accent:#2563eb; --ok:#12886a; --warn:#b4700a; --bad:#c02b2b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.75 "Microsoft YaHei","Segoe UI",system-ui,sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 32px 72px;}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:.2px}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  h2{font-size:17px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h2 .no{color:var(--accent);font-weight:700;margin-right:8px}
+  h3{font-size:14.5px;margin:20px 0 6px;color:#111827}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:3px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:var(--soft);font-weight:600;color:#374151;white-space:nowrap}
+  td.n{white-space:nowrap;color:var(--sub)}
+  code{background:#f1f4f8;border-radius:4px;padding:1px 5px;font-size:12.5px;
+       font-family:"Cascadia Mono",Consolas,monospace}
+  .box{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--soft);
+       border-radius:6px;padding:10px 14px;margin:14px 0}
+  .box.warn{border-left-color:var(--warn)}
+  .box.bad{border-left-color:var(--bad)}
+  .box b{color:#111827}
+  .tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:11.5px;line-height:19px;
+       background:#e8f0ff;color:var(--accent);vertical-align:2px}
+  .tag.ok{background:#e3f4ee;color:var(--ok)}
+  .tag.warn{background:#fdf0da;color:var(--warn)}
+  .tag.bad{background:#fbe6e6;color:var(--bad)}
+  figure{margin:16px 0}
+  figure img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+  figcaption{color:var(--sub);font-size:12px;margin-top:6px}
+  .kv{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;color:#0f172a}
+  .toc{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:var(--soft)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc ol{margin:6px 0 0 20px}
+  .foot{color:var(--sub);font-size:12px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>满堂模板支架</h1>
+<p class="lead">JT/T 1516-2024（公路工程模板支架）＋ JGJ 162-2008（模板）＋ GB 55023-2022 表 4.3.5（变形限值）· 模块键 <code>Formwork</code></p>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#scope">算什么、不算什么</a></li>
+    <li><a href="#map">界面地图</a></li>
+    <li><a href="#params">参数逐条说明</a></li>
+    <li><a href="#tabs">六个页签分别看什么</a></li>
+    <li><a href="#model">计算模型与公式</a></li>
+    <li><a href="#case">完整算例：从填参到出计算书</a></li>
+    <li><a href="#trap">八个常见坑</a></li>
+    <li><a href="#code">与规范条文的对应</a></li>
+  </ol>
+</div>
+
+<h2 id="scope"><span class="no">1</span>算什么、不算什么</h2>
+
+<p>模板支架的传力链是：<b>混凝土＋模板 → 面板 → 纵梁（次楞）→ 横梁（主楞）→ 立杆 → 可调托撑 → 垫板 → 地基／楼面</b>。本模块逐层验算这条链上的每一环，并单列构造限值项（间距、步距、扫地杆、托撑悬臂、垫板尺寸）。</p>
+
+<table>
+  <tr><th style="width:30%">计算内容</th><th>程序落点</th></tr>
+  <tr><td>面板受弯／受剪／挠度</td><td>验算行 1~3，面板按三跨以下简支、跨 = 纵梁间距</td></tr>
+  <tr><td>纵梁受弯／受剪／挠度</td><td>验算行 4~6，三跨连续梁、跨 = 横梁间距</td></tr>
+  <tr><td>横梁受弯／受剪／挠度</td><td>验算行 7~9，三跨连续梁、跨 = 立柱横距，承受纵梁传来的集中荷载</td></tr>
+  <tr><td>立柱长细比与稳定</td><td>验算行 10~12，含 l₀ 双式取大、组合风与不组合风两工况</td></tr>
+  <tr><td>可调托撑、地基（楼面）承载力</td><td>验算行 13~14</td></tr>
+  <tr><td>抗倾覆、高宽比</td><td>验算行 15~16（H &lt; 8 m 或高宽比 ≤ 3 时按规程不要求，仍给参考值）</td></tr>
+  <tr><td>构造限值（间距／步距／扫地杆／托撑／垫板／搭设高度）</td><td>验算行 17~25，表里标"构造限值"，参与是否全部满足，但不参与"控制项"评选</td></tr>
+  <tr><td>无法量化判真的构造措施（剪刀撑、连墙抱柱、顶面防护、垫层做法…）</td><td>「构造要求」页签逐条列出（默认 9 条），只供专项方案落实</td></tr>
+</table>
+
+<div class="box warn">
+  <b>不做的事</b>
+  <ul>
+    <li><b>侧模与混凝土侧压力</b>——只算底模与支承体系；墙柱侧模另算。</li>
+    <li><b>梁下加密区的自动布置</b>——按等间距满堂布置计算，梁体下方加密、翼板外扩 1.0 m 这些要在专项方案里单独标注（「构造要求」里有这条提示）。</li>
+    <li><b>混凝土浇筑顺序、泵送冲击、风振动力效应</b>——按静力等效处理。</li>
+    <li><b>地基沉降与差异沉降</b>——只按承载力（f<sub>ak</sub>）校核，不做沉降计算。</li>
+  </ul>
+</div>
+
+<h2 id="map"><span class="no">2</span>界面地图</h2>
+
+<figure>
+  <img src="ui-overview.png" alt="满堂模板支架界面">
+  <figcaption>左：五段参数面板（结构几何／面板与纵梁／横梁与立杆／荷载与地基／风荷载与整体稳定）。右：当前口径卡片 + 六个页签。默认工况 25 项全部满足，控制项为立柱长细比 80.7%。</figcaption>
+</figure>
+
+<ul>
+  <li><b>顶部工具栏</b>：<code>计算</code>（外壳统一发起）、<code>导出计算书</code>、<code>参数复位</code>、<code>帮助</code>。改参数后需重新计算，结果区才刷新。</li>
+  <li><b>当前口径卡片</b>：一次说清本算例的主规范、分项系数、立柱轴力 N₀／N₁、长细比与 φ、抗倾覆 K、安全等级与 γ₀。写方案时直接抄这段。</li>
+  <li><b>状态栏</b>：<span class="tag ok">全部满足</span> 或 <span class="tag bad">存在超限项</span>，并点名控制项与利用率。判断"卡在哪"看这一行。</li>
+</ul>
+
+<h2 id="params"><span class="no">3</span>参数逐条说明</h2>
+
+<h3>一、结构几何</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>工程类别</td><td class="n">公路工程</td><td>决定托撑限值（公路 500/300/200，房建更严）与部分构造口径。默认取 JT/T 1516-2024 公路工程一档。</td></tr>
+  <tr><td>板厚 t</td><td class="n">120 mm</td><td>被承托结构（板／梁腹板）的厚度，直接进混凝土自重。填梁时应填梁高，不能填板厚。</td></tr>
+  <tr><td>支架高度 H</td><td class="n">8 m</td><td>地面至托板顶面。H 决定立杆段数、自重、抗倾覆与高宽比；<b>H ≥ 8 m 或高宽比 &gt; 3 时抗倾覆必须验算</b>。</td></tr>
+  <tr><td>立柱纵距 l<sub>a</sub> / 横距 l<sub>b</sub></td><td class="n">0.9 / 0.9 m</td><td>立杆两个方向的间距。<b>l<sub>a</sub> 是纵梁的跨度、l<sub>b</sub> 是横梁的跨度</b>，这两个数一变，上三层（面板之外）全部重算。</td></tr>
+  <tr><td>步距 h</td><td class="n">1.5 m</td><td>水平杆竖向间距。<b>模板支架属支撑脚手架，步距一律按 1.5 m 控制</b>，规程里 2.0 m 一档只适用作业脚手架。</td></tr>
+  <tr><td>扫地杆离地</td><td class="n">0.2 m</td><td>最底层水平杆离地高度，限值 0.4 m。</td></tr>
+  <tr><td>顶层步距 h′</td><td class="n">1.5 m</td><td>顶部加强段步距，进 l₀ 的第二式（γ·h′ + 2k₀·a）。</td></tr>
+  <tr><td>顶托伸出 a</td><td class="n">0.3 m</td><td>顶层水平杆中心线至托板顶面的悬臂长度，限值 500 mm（公路）；<b>已计入 l₀</b>。</td></tr>
+  <tr><td>搭设区长度／宽度</td><td class="n">12 / 8 m</td><td>用于计算杆件数量、高宽比与材料表。高宽比 = H / min(L, B)。</td></tr>
+  <tr><td>安全等级自动判定 / γ₀</td><td class="n">勾选 / 1.1</td><td>按 4.3 表 1 由 H、板厚等自动判 Ⅰ／Ⅱ 级；Ⅰ 级 γ₀ = 1.1、Ⅱ 级 1.0。取消勾选可手填。</td></tr>
+</table>
+
+<h3>二、面板与纵梁</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>面板材质／板材型号／厚度</td><td class="n">覆面木胶合板 / t15</td><td>从板材库选（JGJ 162-2008 附录 A 的 3 层 37/10584、5 层 35/9898 等），t 与材质共同决定 W、I、f<sub>m</sub>、f<sub>v</sub>、E。</td></tr>
+  <tr><td>面板 f<sub>m</sub>／f<sub>v</sub>／E</td><td class="n">21 / 1.4 / 自动</td><td>选板材型号后自动带出，可手改（有检测报告时填实测值）。</td></tr>
+  <tr><td>纵梁材质／强度等级／截面</td><td class="n">木材 TC13-A / 50×100</td><td>木方按 GB 50005 强度等级取 f<sub>m</sub>、f<sub>v</sub>、E；也可改钢管（选截面型式后填 D、t）。</td></tr>
+  <tr><td>纵梁间距</td><td class="n">200 mm</td><td><b>面板的计算跨度</b>。现场常按 200~250 mm 排；间距放大面板立刻吃紧。</td></tr>
+</table>
+
+<h3>三、横梁与立杆</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>横梁材质／截面</td><td class="n">Q235 钢管 φ48.3×3.6 ×2</td><td>双钢管横梁。<b>横梁跨度 = 立柱横距 l<sub>b</sub></b>，承受纵梁传来的集中力。</td></tr>
+  <tr><td>立杆类型／外径／壁厚</td><td class="n">扣件式 / 48.3 / 3.6</td><td>扣件式、碗扣式、盘扣式。盘扣式会按 JGJ/T 231-2021 表 6.2.2 查竖向斜杆布置；扣件式/碗扣式需另搭扣件钢管剪刀撑。</td></tr>
+  <tr><td>立柱钢材 f</td><td class="n">205 N/mm²</td><td>Q235 取 205；Q355 取 300 并按附录 B 表 B.2 取 φ。</td></tr>
+  <tr><td>顶部可调托撑</td><td class="n">勾选</td><td>勾选后出现托撑承载力、丝杆外露、丝杆插入三项；不勾选则按顶托不设、立杆顶直接承托处理。</td></tr>
+  <tr><td>托撑承载力</td><td class="n">40 kN</td><td>产品型式检验值，按实际产品填（常见 30~50 kN）。</td></tr>
+  <tr><td>丝杆外露／插入</td><td class="n">250 / 200 mm</td><td>外露 ≤300、插入 ≥200（公路）。外露过长时螺杆偏心受压，稳定承载力显著下降。</td></tr>
+</table>
+
+<h3>四、荷载与地基</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>混凝土容重／钢筋容重</td><td class="n">24 / 1.5 kN/m³</td><td>钢筋混凝土自重 = 两者之和；素混凝土只填前者。</td></tr>
+  <tr><td>模板及支架自重</td><td class="n">按部位分别填</td><td>面板、纵梁、横梁、立柱各自的 g<sub>k</sub>，程序逐层叠加。</td></tr>
+  <tr><td>施工活载（模板／纵梁／横梁／立柱）</td><td class="n">2.95 等</td><td>按部位取施工人员与设备荷载，<b>四档分开填</b>，不要用一个数全覆盖——各层的受荷面积不同。</td></tr>
+  <tr><td>振捣荷载</td><td class="n">2.0 kN/m²</td><td>按规范取，且与施工活载按 ψ<sub>c</sub> 组合，不简单相加。</td></tr>
+  <tr><td>γ<sub>G</sub> / γ<sub>Q</sub> / ψ<sub>c</sub></td><td class="n">1.3 / 1.5 / 0.7</td><td>分项系数与组合值系数；JT/T 1516 体系下永久荷载取 1.3。</td></tr>
+  <tr><td>地基 f<sub>ak</sub>／修正系数 m<sub>f</sub></td><td class="n">120 kPa / 1.0</td><td>回填土、软土按实际折减；楼面上支模时填楼板允许使用荷载。</td></tr>
+  <tr><td>垫板 长×宽×厚</td><td class="n">0.30×0.40 m / 50 mm</td><td>宽 ≥200 mm、厚 ≥50 mm（木垫板）。<b>长度不足两跨时应改做 C20 混凝土垫层</b>（「构造要求」里有这条）。</td></tr>
+</table>
+
+<h3>五、风荷载与整体稳定</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>基本风压 w₀／地面粗糙度</td><td class="n">0.3 kPa / B 类</td><td>按 GB 50009 取所在地区 10 年一遇风压；粗糙度影响 μ<sub>z</sub>。</td></tr>
+  <tr><td>架体封闭状况／背靠结构</td><td class="n">敞开（无密目网）/ 背靠全封闭结构</td><td>决定挡风系数 φ 与体型系数 μ<sub>s</sub>；「体型系数 μs」页签可看逐项取值与平行榀数 n 的折减。</td></tr>
+  <tr><td>围挡高度 H<sub>m</sub>／围挡体型系数</td><td class="n">按实填</td><td>顶部围挡高于 1.2 m 时按 8.3.7 计入风载附加轴力（默认工况仍偏安全地计入）。</td></tr>
+  <tr><td>堆料重量 G<sub>jk</sub>／距离 b<sub>j</sub></td><td class="n">按实填</td><td>进抗倾覆力矩式 ΣG<sub>jk</sub>·b<sub>j</sub>，支架上有材料堆放时必须填。</td></tr>
+</table>
+
+<h2 id="tabs"><span class="no">4</span>六个页签分别看什么</h2>
+
+<table>
+  <tr><th style="width:18%">页签</th><th>内容与用法</th></tr>
+  <tr><td><b>验算结果</b></td><td>25 行：1~16 行是强度／稳定／地基类，17~25 行是构造限值类。列为 验算项目／计算过程（代入数值）／需求值／抗力值／利用率／结论／条款。右上角 <code>筛选</code>／<code>列选择</code> 可只看构造限值或隐藏"计算过程"列便于截图。</td></tr>
+  <tr><td><b>体型系数 μs</b></td><td>风荷载体型系数专项：单片桁架 μ<sub>st</sub>、平行榀数 n 的折减、挡风系数 φ 的影响，逐项列出代入值。评审常问"μ<sub>s</sub> 怎么来的"，看这一页。</td></tr>
+  <tr><td><b>立柱稳定专项</b></td><td>把 l₀ 的两个式子（β<sub>H</sub>·η·h₀ 与 β<sub>H</sub>(γ·h′ + 2k₀·a)）并排算给你看，标明取大值的那一支；再给 λ、φ、N、φAf 与利用率。控制项是长细比时，先看这里再调步距。</td></tr>
+  <tr><td><b>布置图</b></td><td>立杆平面与竖向布置示意：间距、扫地杆、顶部托撑位置，用于对照现场排架。</td></tr>
+  <tr><td><b>材料数量</b></td><td>立杆、水平杆、剪刀撑、扣件、垫板、托撑等按模数（钢管 0.5 m、6 m 母材）汇总，可直接导出 Excel。</td></tr>
+  <tr><td><b>构造要求</b></td><td>9 条"项目—依据—具体要求"表格，例如竖向剪刀撑必须另用扣件钢管搭（扣件式自身没有斜杆体系）、水平剪刀撑每 4 个步距一道、与桥墩连接点竖向间距 ≤6 m、顶面三道栏杆 + 密目网。这些无法用参数判真，但专项方案必须逐条落实。</td></tr>
+</table>
+
+<figure>
+  <img src="constructive.png" alt="构造要求页签">
+  <figcaption>「构造要求」页签：每条给出依据条文与可直接抄进方案的具体做法。注意第 1 条——扣件式/碗扣式支架自身没有盘扣式的斜杆体系，竖向剪刀撑必须另用扣件钢管搭设。</figcaption>
+</figure>
+
+<h2 id="model"><span class="no">5</span>计算模型与公式</h2>
+
+<table>
+  <tr><th style="width:24%">层次</th><th>模型与公式（程序实际代入形式）</th></tr>
+  <tr><td>面板</td><td class="kv">简支，L = 纵梁间距；q = γG·gk + γQ·qk；M = qL²/8；σ = M/W；τ = 3V/(2bh)；ν = 5qkL⁴/(384EI) ≤ L/400</td></tr>
+  <tr><td>纵梁</td><td class="kv">三跨连续，L = 横梁间距；q = 面板线荷载×纵梁间距；Mmax 取支座与跨中包络；τ = 1.5V/A</td></tr>
+  <tr><td>横梁</td><td class="kv">三跨连续，L = 立柱横距；承受纵梁支座反力（集中荷载）+ 自重；挠度用虚功法逐点求解取包络</td></tr>
+  <tr><td>立柱计算长度</td><td class="kv">l₀ = max( βH·η·h₀ , βH·(γ·h′ + 2k₀·a) )；λ = l₀/i ≤ 150</td></tr>
+  <tr><td>立柱稳定</td><td class="kv">不组合风：γ₀·N/(φA) ≤ f；组合风：γ₀·[N/(φA) + Mw/W] ≤ f<br>Mw = 1.5·ψw·wk·la·h²/10</td></tr>
+  <tr><td>可调托撑</td><td class="kv">N ≤ 托撑承载力（产品型式检验值）</td></tr>
+  <tr><td>地基（楼面）</td><td class="kv">p = N/A ≤ mf·fak，A = 垫板面积</td></tr>
+  <tr><td>抗倾覆</td><td class="kv">K = [l²·la·(g1k+g2k) + 2ΣGjk·bj] / (γ₀·MTk) ≥ 规范限值</td></tr>
+  <tr><td>构造限值</td><td class="kv">立杆间距、步距、扫地杆、托撑悬臂、丝杆外露/插入、搭设高度、垫板宽/厚，逐项与规程限值比</td></tr>
+</table>
+
+<h2 id="case"><span class="no">6</span>完整算例：从填参到出计算书</h2>
+
+<p>下面这份算例就是<b>默认参数</b>：公路工程、板厚 120 mm、架高 8 m、立杆 0.9×0.9 m、步距 1.5 m、面板 t15、纵梁 TC13-A 50×100 间距 200 mm、横梁双钢管、C30 以下地基 120 kPa。打开软件不动输入，点 <code>计算</code> 即可逐条对照。</p>
+
+<h3>第 1 步：先定"三层跨度"</h3>
+<ul>
+  <li>纵梁间距 200 mm → 面板跨度 0.2 m；</li>
+  <li>横梁间距（= 立柱纵距 l<sub>a</sub>）0.9 m → 纵梁跨度 0.9 m；</li>
+  <li>立柱横距 l<sub>b</sub> 0.9 m → 横梁跨度 0.9 m。</li>
+</ul>
+<p>这三个数填错，后面所有应力都白算——先对着排架图核一遍再点计算。</p>
+
+<h3>第 2 步：看口径卡</h3>
+<p>默认工况的口径卡会写：<span class="kv">全部满足；控制项 立柱长细比 80.7%；立柱 N0 = 10.59 kN、N1 = 11.39 kN；λ = 121.1、φ = 0.445；抗倾覆 K = 5.13；安全等级 Ⅰ 级，γ0 = 1.1</span>。这一段既是自检也是计算书正文。</p>
+
+<h3>第 3 步：读关键行</h3>
+<table>
+  <tr><th>层次</th><th>项目</th><th>需求值</th><th>抗力值</th><th>利用率</th><th>结论</th></tr>
+  <tr><td>面板</td><td>抗弯（σ = M/W，M = 0.060 kN·m）</td><td>1.61 N/mm²</td><td>21.00</td><td>7.7%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>纵梁</td><td>抗剪（τ = 1.5V/A）</td><td>0.717 N/mm²</td><td>1.400</td><td>47.8%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>横梁</td><td>抗弯（M = 0.982 kN·m）</td><td>93.28 N/mm²</td><td>205.00</td><td>45.5%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>立柱</td><td>长细比（l₀ = 1920 mm，λ = 121.1）</td><td>121.1</td><td>150.0</td><td><b>80.7%</b></td><td><span class="tag ok">满足（控制项）</span></td></tr>
+  <tr><td>立柱</td><td>稳定（组合风，N = 11.39 kN）</td><td>70.31 N/mm²</td><td>205.00</td><td>34.3%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>地基</td><td>p = 94.9 kPa</td><td>94.9 kPa</td><td>120.0</td><td>79.1%</td><td><span class="tag ok">满足</span></td></tr>
+</table>
+
+<p><b>控制项为什么是长细比而不是稳定？</b>因为 λ 已经 121.1，离 150 只剩 29；而稳定应力只用到 35% 左右。这类支架最常见的调整手段是<b>加密水平杆（减小步距）</b>：把步距从 1.5 m 降到 1.2 m，λ 直接降到约 97，长细比立刻松下来，而稳定应力基本不变。</p>
+
+<h3>第 4 步：改一处，看连锁反应</h3>
+<table>
+  <tr><th style="width:34%">改动</th><th>会连带变什么</th></tr>
+  <tr><td>步距 1.5 → 1.8 m</td><td>l₀ 与 λ 同向变大（λ 约 145），长细比逼近 150，成为硬约束；同时水平杆数量减少、材料表下降。</td></tr>
+  <tr><td>板厚 120 → 200 mm</td><td>混凝土自重增 67%，面板、纵梁、横梁应力与立柱 N 全部上升，横梁抗弯最容易先超。</td></tr>
+  <tr><td>立杆间距 0.9 → 1.2 m</td><td>纵梁/横梁跨度变大（M ∝ L²、挠度 ∝ L⁴），横梁往往先不满足；但立杆数量下降，地基压力上升。</td></tr>
+  <tr><td>顶托伸出 a 0.3 → 0.5 m</td><td>l₀ 第二式的 2k₀·a 项变大，λ 上升；同时托撑悬臂构造限值顶到 500 mm 上限。</td></tr>
+  <tr><td>立杆类型改盘扣式</td><td>不再要求另搭扣件钢管剪刀撑，改按 JGJ/T 231-2021 表 6.2.2 查竖向斜杆布置；「构造要求」相应条目跟着变。</td></tr>
+</table>
+
+<h3>第 5 步：出书</h3>
+<p>点 <code>导出计算书</code> 生成 Word：依据、参数表、逐层验算、构造要求表、材料表齐全。构造要求那 9 条建议整段抄进专项方案——它们是"必须做但算不出来"的部分，评审最常挑这里。</p>
+
+<h2 id="trap"><span class="no">7</span>八个常见坑</h2>
+
+<ol>
+  <li><b>步距填 2.0 m</b>——模板支架是支撑脚手架，立杆顶部要托结构物，一律按 1.5 m 控制。2.0 m 一档只适用作业脚手架。</li>
+  <li><b>托撑按房建限值</b>——公路工程按 JT/T 1516-2024 6.2.2.5 取悬臂 ≤500、外露 ≤300、插入 ≥200，比房建宽，但前提是"公路工程"类别选对。</li>
+  <li><b>板厚填成梁高的一半</b>——承托梁时填梁高，程序按 t × 容重算自重；填小了荷载直接少一半。</li>
+  <li><b>垫板 300×400 就直接用</b>——长度不足两跨时规程要求改做 C20 混凝土垫层（厚 ≥150 mm），「构造要求」第 7 条点了这条。</li>
+  <li><b>施工活载一个数用到底</b>——模板、纵梁、横梁、立柱四档受荷面积不同，必须分开填；一个数会让某层偏小。</li>
+  <li><b>振捣荷载与活载简单相加</b>——应按 ψ<sub>c</sub> 组合，程序按规程取组合值。</li>
+  <li><b>以为 H &lt; 8 m 就不用管抗倾覆</b>——程序仍给 K 值作参考；H ≥ 8 m 或高宽比 &gt; 3 时必须验算，且堆料重量 G<sub>jk</sub> 不能漏。</li>
+  <li><b>构造要求页签当附件看</b>——那 9 条是方案正文的一部分（剪刀撑、连墙抱柱、顶面防护、立杆接头错开…），不写进方案就是缺项。</li>
+</ol>
+
+<h2 id="code"><span class="no">8</span>与规范条文的对应</h2>
+
+<table>
+  <tr><th style="width:34%">条文</th><th>程序落点</th></tr>
+  <tr><td>JT/T 1516-2024 8.1.9</td><td>立柱长细比 l₀ 双式取大、λ ≤ 150</td></tr>
+  <tr><td>JT/T 1516-2024 8.3.1 a)、式(15)</td><td>立柱稳定（不组合风）</td></tr>
+  <tr><td>JT/T 1516-2024 8.3.1 b)、式(16)</td><td>立柱稳定（组合风），Mw = 1.5ψw·wk·la·h²/10</td></tr>
+  <tr><td>JT/T 1516-2024 8.3.5 / 8.3.7</td><td>风载附加轴力 Nwk、顶部围挡折减判定</td></tr>
+  <tr><td>JT/T 1516-2024 8.3.8、式(26)</td><td>抗倾覆力矩比 K</td></tr>
+  <tr><td>JT/T 1516-2024 6.2.1.1~6.2.1.3</td><td>垫板宽厚、搭设高度、高宽比</td></tr>
+  <tr><td>JT/T 1516-2024 6.2.2.1~6.2.2.6</td><td>立杆间距与接头、步距、扫地杆、剪刀撑、托撑、与墩柱连接</td></tr>
+  <tr><td>JGJ 162-2008</td><td>面板／纵梁／横梁的受弯受剪与木材强度取值</td></tr>
+  <tr><td>GB 55023-2022 表 4.3.5</td><td>受弯杆件变形限值 L/400（面板、纵梁、横梁统一）</td></tr>
+  <tr><td>GB 50017-2017 6.1.3</td><td>钢构件抗剪强度 f<sub>v</sub> = f/√3</td></tr>
+  <tr><td>JGJ/T 231-2021 表 6.2.2</td><td>盘扣式支架竖向斜杆布置查表</td></tr>
+</table>
+
+<p class="foot">本帮助随程序分发（<code>Help\formwork\index.html</code>）。算例数值与默认参数绑定，调整默认值后请同步更新本页。</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>受弯构件（连续梁） · 帮助</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#5b6673; --line:#e3e8ef; --bg:#ffffff; --soft:#f6f8fb;
+    --accent:#2563eb; --ok:#12886a; --warn:#b4700a; --bad:#c02b2b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.75 "Microsoft YaHei","Segoe UI",system-ui,sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 32px 72px;}
+  figure{margin:14px 0 18px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  figure img{display:block;width:100%;max-width:100%;height:auto;border-radius:6px}
+  figcaption{margin-top:8px;font-size:12px;color:var(--sub);line-height:1.6}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:.2px}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  h2{font-size:17px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h2 .no{color:var(--accent);font-weight:700;margin-right:8px}
+  h3{font-size:14.5px;margin:20px 0 6px;color:#111827}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:3px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:var(--soft);font-weight:600;color:#374151;white-space:nowrap}
+  td.n{white-space:nowrap;color:var(--sub)}
+  code{background:#f1f4f8;border-radius:4px;padding:1px 5px;font-size:12.5px;
+       font-family:"Cascadia Mono",Consolas,monospace}
+  .box{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--soft);
+       border-radius:6px;padding:10px 14px;margin:14px 0}
+  .box.warn{border-left-color:var(--warn)}
+  .box.bad{border-left-color:var(--bad)}
+  .box b{color:#111827}
+  .tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:11.5px;line-height:19px;
+       background:#e8f0ff;color:var(--accent);vertical-align:2px}
+  .tag.ok{background:#e3f4ee;color:var(--ok)}
+  .tag.warn{background:#fdf0da;color:var(--warn)}
+  .kv{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;color:#0f172a}
+  .toc{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:var(--soft)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc ol{margin:6px 0 0 20px}
+  .flow{display:block;margin:12px 0;line-height:2.4}
+  .flow span{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:3px 10px;background:var(--soft);font-size:12.5px;margin:0 1px}
+  .flow span b{color:var(--accent)}
+  .note{color:var(--sub);font-size:12.5px;margin:6px 0}
+  .dim{color:var(--sub)}
+  .foot{color:var(--sub);font-size:12px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>受弯构件（连续梁 / 简支梁）</h1>
+<p class="lead">平面杆系弹性分析 · 混凝土按 GB 50010-2010、钢材按 GB 50017-2017、木材按 GB 50005-2017（强度与 E 取 JGJ 162-2008 表 A.3.1-3）· 模块键 <code>Beam</code></p>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#scope">算什么、不算什么</a></li>
+    <li><a href="#map">界面地图</a></li>
+    <li><a href="#params">建模要素与参数说明</a></li>
+    <li><a href="#tabs">八个页签分别看什么</a></li>
+    <li><a href="#model">计算模型与公式</a></li>
+    <li><a href="#case">完整算例：三跨 6 m 连续梁</a></li>
+    <li><a href="#trap">九个常见坑</a></li>
+    <li><a href="#code">与规范条文的对应</a></li>
+  </ol>
+</div>
+
+<h2 id="scope"><span class="no">1</span>算什么、不算什么</h2>
+
+<p>本模块是通用受弯构件计算器：<b>1~20 跨的平面连续梁</b>，截面可逐跨不同（等截面或变截面），材料整根梁用同一种（混凝土／钢材／木材三选一）。主线是：按施工阶段录入作用 → 在阶段内做组合 → 选定一份结果口径 → 出内力／变形／规范验算 → 导出 Word 计算书。</p>
+
+<div class="flow">
+  <span><b>1</b> 截面 + 材料</span><span>→</span>
+  <span><b>2</b> 结构定义</span><span>→</span>
+  <span><b>3</b> 施工阶段（工况）与作用</span><span>→</span>
+  <span><b>4</b> 组合（确认组合）</span><span>→</span>
+  <span><b>5</b> 选结果口径</span><span>→</span>
+  <span><b>6</b> 计算</span><span>→</span>
+  <span><b>7</b> 验算 + 计算书</span>
+</div>
+
+<h3>三种材质，三套验算行</h3>
+<p>材质不只是换个强度数字：<b>「规范验算」页签里的行、公式与限值都按材质切换</b>，混凝土的配筋与裂缝不会出现在钢梁、木梁上。</p>
+
+<table>
+  <tr><th style="width:14%">材质</th><th style="width:44%">验算行</th><th>强度／刚度来源</th></tr>
+  <tr><td>混凝土</td><td>正截面受弯配筋（正弯矩、负弯矩各一行）、斜截面受剪、裂缝宽度（准永久）、挠度（长期刚度折减）</td><td>f<sub>c</sub>／f<sub>t</sub>／f<sub>t,k</sub>／E 由强度等级自动填（GB 50010 表 4.1.4、表 4.1.5）；f<sub>y</sub>／f<sub>yv</sub> 由主筋、箍筋牌号定</td></tr>
+  <tr><td>钢材</td><td>正应力抗弯、剪应力抗剪、整体稳定（φ<sub>b</sub>）、挠度</td><td>GB 50017 表 4.4.1，按<b>牌号 + 最厚板件厚度</b>查 f 与 f<sub>v</sub>（不拿屈服强度代 f）；E = 206000 MPa</td></tr>
+  <tr><td>木材</td><td>抗弯 σ<sub>m</sub>、顺纹抗剪 τ、支座横纹承压 σ<sub>c,90</sub>、挠度</td><td>JGJ 162-2008 表 A.3.1-3 一次填全 8 项（含 E）；容重需自行填</td></tr>
+</table>
+
+<div class="box warn">
+  <b>不做的事</b>
+  <ul>
+    <li><b>空间框架与二次分配</b>——单根梁的平面分析；梁端实际约束靠【结构定义】里的支座条件表达。</li>
+    <li><b>二阶效应（P-Δ）与压弯稳定</b>——按一阶线弹性算；钢梁的<b>整体稳定</b>是唯一例外，它按 GB 50017 6.2 单独验一行。</li>
+    <li><b>跨施工阶段叠加</b>——一个工况就是一个施工阶段，阶段之间的内力各自独立，程序<b>不会</b>把「浇筑前」叠到「绑筋前」上（见第 3 节）。</li>
+    <li><b>活载最不利布置的自动搜索</b>——程序对每条已定义的作用按给定位置算；要判断最不利，用「影响线」页签自己看。</li>
+    <li><b>预应力张拉过程、收缩徐变时变分析</b>——可以把它们作为永久作用录进去，但程序不做随时间演化的刚度与内力重分布。</li>
+  </ul>
+</div>
+
+<h2 id="map"><span class="no">2</span>界面地图</h2>
+
+<p>外壳与其他模块一致：左参数栏（按建模顺序四段）+ 右侧「当前口径」大卡片 + 八个页签 + 底部状态栏。</p>
+
+<figure>
+  <img src="ui-overview.png" alt="受弯构件主界面：左栏四段、右上口径卡、八个页签、底部状态栏">
+  <figcaption>图为演示工程（三跨 5 m、第 1 跨 300×600 与第 2~3 跨 250×500 的变截面、Q355、两个施工阶段、两条组合）。要点看结构：左上四段按建模顺序排列，左栏「结果阶段／结果条目」两级下拉决定右侧显示哪一份结果，口径卡里也用蓝字写着同一句口径。图里的数字是演示数据，不要照抄。</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:22%">区域</th><th>作用</th></tr>
+  <tr><td><b>左栏 一、截面与材料</b></td><td>材料下拉（<b>整根梁一种材料</b>）、截面下拉（选中即落地，按勾选框决定写全部跨还是当前跨）、A／I／W 与强度摘要、支座承压长度、钢构件三项、钢梁挠度 L/n，以及【材料…】【截面…】两个定义窗口入口。<b>先定这两个再定结构</b>：结构定义里要逐跨选截面，【重建】也默认取截面列表第一项。</td></tr>
+  <tr><td><b>左栏 二、结构（跨数与支座）</b></td><td>跨数 + 【重建】、跨度与支座摘要、进【结构定义】（逐跨长度、逐跨截面、支座条件、名称类型）。</td></tr>
+  <tr><td><b>左栏 三、施工阶段工况与作用组合</b></td><td>「当前工况（施工阶段）」与「当前组合」两个下拉、规模摘要、进【作用定义…】【组合定义…】。</td></tr>
+  <tr><td><b>左栏 四、结果查看</b></td><td>「结果阶段」+「结果条目」两级口径下拉、该口径提示小字、「跨」选择，以及这一跨的 M⁺／M⁻／|V|／δ 四格极值。</td></tr>
+  <tr><td><b>「当前口径」卡</b></td><td>第一行：分析模型与三种材质的验算依据；第二行：跨数、总长、逐跨跨度、支座；第三行：截面（含"变截面"提示）、材料与 E、工况与组合规模；第四行（蓝字）：右侧页签此刻看的是哪一份结果。</td></tr>
+  <tr><td><b>右侧八页签</b></td><td>计算结果／内力图／荷载图／内力表／包络图／规范验算／应力图／影响线，内容见第 4 节。底部可展开「口径与假定说明」，随材质换说法。</td></tr>
+  <tr><td><b>底部状态栏</b></td><td>第一行结论级摘要（跨数／工况／组合数、|M|max、|V|max、δmax、弯矩控制组合），第二行当前状态与提示。未计算时明确写"尚未计算"。</td></tr>
+  <tr><td><b>顶部工具栏</b></td><td>五个定义窗口按钮按建模顺序排：<b>材料定义 → 截面定义 → 结构定义 → 作用定义 → 作用组合定义</b>；再往后是计算、导出计算书、新建／打开／保存工程、参数复位、帮助。</td></tr>
+</table>
+
+<h3>「结果阶段 / 结果条目」：右侧八个页签的共同口径</h3>
+<p>这一对下拉是<b>唯一的看数入口</b>。选定之后，右侧的结果页签都只显示这一份结果，不再出现"工况与组合混排"的表格让你自己猜哪行是哪份。</p>
+<table>
+  <tr><th style="width:26%">两级下拉</th><th>含义</th></tr>
+  <tr><td><b>结果阶段</b></td><td>第一级。选一个施工阶段（工况），或者选「全部阶段（不筛选）」。</td></tr>
+  <tr><td><b>结果条目</b><br/><span class="dim">选了具体阶段时</span></td><td>第二级，三种：<br/>① <b>原始作用（未乘分项系数）</b>——该阶段录入的作用原样计算，不带 γ、ψ；<br/>② <b>组合 · 某条组合名</b>——该阶段下的那一条组合（已乘 γ、ψ）；<br/>③ <b>阶段包络（该阶段全部组合）</b>——该阶段全部组合逐点取 max／min。</td></tr>
+  <tr><td><b>结果条目</b><br/><span class="dim">选「全部阶段」时</span></td><td>只有一项「全部结果（单工况 + 全部组合）」，即不筛选，平铺所有工况与组合。做全局汇总时才用它。</td></tr>
+</table>
+<p class="note">口径文字会出现在三处：左栏那行小字、右上口径卡的蓝字、以及每个页签自己的标题／副标题／口径条。三处同源，看到哪一处都能确认"现在算的是哪份结果"。</p>
+<div class="box">
+  <b>口径为「原始作用」时的两个正常现象</b>
+  <ul>
+    <li><b>规范验算页签会清表</b>并提示"当前口径下没有组合结果，请在左栏「结果条目」里选该阶段下的某条组合或「阶段包络」"——承载力验算必须按组合做，程序不拿未乘系数的原始作用凑答案。</li>
+    <li><b>荷载图上会出现"原始作用，未乘分项系数"的注脚</b>，此时画的是你录入的那份荷载本身。</li>
+  </ul>
+</div>
+<p class="note">「影响线」页签是例外：它算的是单位移动荷载下的结构反应，只与结构、支座和刚度分布有关，<b>不随结果口径变化</b>。</p>
+
+<h3>截面／材料定义窗口：改的是什么、什么时候生效</h3>
+<p>两个窗口的按钮含义一致，<b>别把"存为常用"当成"保存"</b>：</p>
+<table>
+  <tr><th style="width:20%">按钮</th><th>作用</th></tr>
+  <tr><td>新增／删除</td><td>只改本窗口里的临时列表。关窗口（点取消或右上角 ×）都不影响工程。</td></tr>
+  <tr><td>存为常用</td><td>把当前列表写进<b>全局模板库</b>（下次新建工程可直接取用），<b>不改本工程</b>，窗口也不关。同名条目按本次内容覆盖。</td></tr>
+  <tr><td>清理重名</td><td>模板库只按名字做覆盖式写入，历史版本可能留下同名但内容不同的重复条目。这个按钮把它们清一遍，清完再存就是干净的。</td></tr>
+  <tr><td>确定</td><td>先校验（名称非空、不重名、尺寸在合理范围且按 mm 输入），通过后写进<b>本工程</b>并自动重算，然后关闭。校验不通过会停在窗口里，原因显示在底部橙色提示行。</td></tr>
+  <tr><td>取消</td><td>关闭，工程与模板库都不改。</td></tr>
+</table>
+<div class="box">
+  <b>改名是安全的</b>：截面与材料都有内部唯一编号（Guid），名字只是显示名。把「矩形 300×600」改成「矩形 300×600 加腋」，各跨与结构定义里的绑定一起跟着显示新名字，EI 不会断——改名不需要任何迁移动作。真正被<b>删除</b>的条目才会让相关跨回退到列表第一项，状态栏会点名第几跨，请务必核对。
+</div>
+
+<h3>材料：一种材料管整根梁，选等级就整套重填</h3>
+<p>材料是<b>全局唯一</b>的：整根梁用同一种材料，改一次即全梁生效；<b>截面仍可以逐跨不同</b>。左栏「截面」下面的勾选框只决定截面写到哪些跨，材料不受它影响。</p>
+<table>
+  <tr><th style="width:22%">材质面板</th><th>选等级会发生什么</th></tr>
+  <tr><td>混凝土</td><td>选 C 等级 → 一次写全 f<sub>cu,k</sub>／f<sub>c</sub>／f<sub>t</sub>／f<sub>t,k</sub>、<b>弹性模量 E</b> 与容重（GB 50010 表 4.1.4、表 4.1.5）；主筋 f<sub>y</sub>、箍筋 f<sub>yv</sub> 按牌号表（表 4.2.3）另填。例如 C35→C25：E 从 31500 变 28000 MPa，挠度随之变。</td></tr>
+  <tr><td>钢材</td><td>选牌号 + 填<b>最厚板件厚度 t</b> → 自动查 f 与 f<sub>v</sub>（表 4.4.1，Q355 取 Q345 档）；E = 206000 MPa、容重 78.5 kN/m³ 自动填。板厚改档时强度会跟着变，别漏填 t。</td></tr>
+  <tr><td>木材</td><td>选等级 → 按表 A.3.1-3 一次写全 f<sub>m</sub>、顺纹抗压 f<sub>c</sub>、顺纹抗拉 f<sub>t</sub>、顺纹抗剪 f<sub>v</sub>、横纹承压三档与 E。<b>容重表里没有，需自行填</b>（针叶材约 5、阔叶材 6~8 kN/m³）。TC 为针叶材（分 A／B 组），TB 为阔叶材（不分）。</td></tr>
+  <tr><td>改材料类型</td><td>混凝土↔钢材量级差一个数量级（3 万 vs 20.6 万），切类型会按新类型预填一套并提示；切到木材默认 TC13-A 组。</td></tr>
+</table>
+
+<p>木材强度设计值（N/mm²）——程序里就是这张表，改动只能改代码，不能在界面里"调一档"：</p>
+<table>
+  <tr><th>等级</th><th>抗弯 f<sub>m</sub></th><th>顺纹抗压 f<sub>c</sub></th><th>顺纹抗拉 f<sub>t</sub></th><th>顺纹抗剪 f<sub>v</sub></th><th>横纹承压<br/>全表面</th><th>横纹承压<br/>局部／齿面</th><th>横纹承压<br/>螺栓垫板下</th><th>E<br/>(MPa)</th></tr>
+  <tr><td>TC17-A 组</td><td class="n">17</td><td class="n">16</td><td class="n">10</td><td class="n">1.7</td><td class="n">2.3</td><td class="n">3.5</td><td class="n">4.6</td><td class="n">10000</td></tr>
+  <tr><td>TC17-B 组</td><td class="n">17</td><td class="n">15</td><td class="n">9.5</td><td class="n">1.6</td><td class="n">2.3</td><td class="n">3.5</td><td class="n">4.6</td><td class="n">10000</td></tr>
+  <tr><td>TC15-A 组</td><td class="n">15</td><td class="n">13</td><td class="n">9.0</td><td class="n">1.6</td><td class="n">2.1</td><td class="n">3.1</td><td class="n">4.2</td><td class="n">10000</td></tr>
+  <tr><td>TC15-B 组</td><td class="n">15</td><td class="n">12</td><td class="n">9.0</td><td class="n">1.5</td><td class="n">2.1</td><td class="n">3.1</td><td class="n">4.2</td><td class="n">10000</td></tr>
+  <tr><td>TC13-A 组</td><td class="n">13</td><td class="n">12</td><td class="n">8.5</td><td class="n">1.5</td><td class="n">1.9</td><td class="n">2.9</td><td class="n">3.8</td><td class="n">10000</td></tr>
+  <tr><td>TC13-B 组</td><td class="n">13</td><td class="n">10</td><td class="n">8.0</td><td class="n">1.4</td><td class="n">1.9</td><td class="n">2.9</td><td class="n">3.8</td><td class="n">9000</td></tr>
+  <tr><td>TC11-A 组</td><td class="n">11</td><td class="n">10</td><td class="n">7.5</td><td class="n">1.4</td><td class="n">1.8</td><td class="n">2.7</td><td class="n">3.6</td><td class="n">9000</td></tr>
+  <tr><td>TC11-B 组</td><td class="n">11</td><td class="n">10</td><td class="n">7.0</td><td class="n">1.2</td><td class="n">1.8</td><td class="n">2.7</td><td class="n">3.6</td><td class="n">9000</td></tr>
+  <tr><td>TB20</td><td class="n">20</td><td class="n">18</td><td class="n">12</td><td class="n">2.8</td><td class="n">4.2</td><td class="n">6.3</td><td class="n">8.4</td><td class="n">12000</td></tr>
+  <tr><td>TB17</td><td class="n">17</td><td class="n">16</td><td class="n">11</td><td class="n">2.4</td><td class="n">3.8</td><td class="n">5.7</td><td class="n">7.6</td><td class="n">11000</td></tr>
+  <tr><td>TB15</td><td class="n">15</td><td class="n">14</td><td class="n">10</td><td class="n">2.0</td><td class="n">3.1</td><td class="n">4.7</td><td class="n">6.2</td><td class="n">10000</td></tr>
+  <tr><td>TB13</td><td class="n">13</td><td class="n">12</td><td class="n">9.0</td><td class="n">1.4</td><td class="n">2.4</td><td class="n">3.6</td><td class="n">4.8</td><td class="n">8000</td></tr>
+  <tr><td>TB11</td><td class="n">11</td><td class="n">10</td><td class="n">8.0</td><td class="n">1.3</td><td class="n">2.1</td><td class="n">3.2</td><td class="n">4.1</td><td class="n">7000</td></tr>
+</table>
+<p class="note">横纹承压三档不能互相替代：承压面为整个表面取"全表面"；局部承压、齿连接取"局部／齿面"；<b>构件端部（如接头处）的拉力螺栓垫板也按"局部／齿面"取</b>（表 A.3.1-3 表下注）。本模块的支座横纹承压行固定取"局部／齿面"。</p>
+
+<h3>截面—材料兼容性闸门</h3>
+<p>型钢库截面（工字钢、T 型钢）配了混凝土或木材时，配筋会拿矩形 b×h 硬算、E 还按混凝土取，出来的数没有意义。所以程序在<b>两个方向</b>都会拦：</p>
+<ul>
+  <li>在【截面】里把型钢截面应用到某跨，而当前材料不是钢材 → 拒绝应用，状态栏写"已取消应用：…（在【材料定义】里选一条钢材，再回到这里应用截面）"。</li>
+  <li>在左栏换材料，而某跨是型钢库截面 → 拒绝换材料，状态栏点名"第 N 跨…"并给出两条出路。</li>
+</ul>
+<p class="note">手填的工字形／自定义截面配混凝土属于"说不准"的情况，只给橙色软提示、不拦（可能是异形混凝土截面）。真到了验算这一步仍然错配的，<b>「规范验算」只出一行「截面与材料匹配性 · 不匹配」并写明原因</b>——不猜、不硬算，计算书里也一样只有这一行。</p>
+
+<h2 id="params"><span class="no">3</span>建模要素与参数说明</h2>
+
+<h3>结构定义</h3>
+<table>
+  <tr><th style="width:24%">要素</th><th>含义与取值要点</th></tr>
+  <tr><td>跨数</td><td>1~20 跨，改完点【重建】。重建会按默认跨长（每跨 5 m、矩形 300×600）重排并<b>清空已输入的跨长与作用</b>，已有作用不会跟着搬。</td></tr>
+  <tr><td>每跨跨度</td><td>单位 <b>m</b>。可等跨可不等跨；跨度对弯矩是平方级、对挠度是四次方级敏感。</td></tr>
+  <tr><td>支座约束</td><td>铰支／固结／自由／弹簧。<b>端支座按固结还是铰接，端跨跨中弯矩能差 20% 以上</b>，必须与实际构造一致（现浇边梁常按固结，砖墙支承按铰接）。</td></tr>
+  <tr><td>每跨截面</td><td>可在【结构定义】表格里逐跨指定，也可以回左栏用「只应用到第 N 跨」改；两条路等价。</td></tr>
+</table>
+
+<h3>截面</h3>
+<table>
+  <tr><th style="width:24%">要素</th><th>含义与取值要点</th></tr>
+  <tr><td>形状</td><td>矩形、圆形、箱形、工字形、T 形；工字与 T 形可勾「使用标准型钢库型号」直接选规格，也可手填 h／b／t<sub>w</sub>／t<sub>f</sub>。</td></tr>
+  <tr><td>尺寸</td><td><b>一律按 mm 填</b>。按米填（0.3／0.6）会让 EI 小十几个数量级、挠度变成天文数字却不报错，所以会被拦下并保留原截面。</td></tr>
+  <tr><td>实配受拉钢筋 A<sub>s</sub></td><td>混凝土截面专用，填 0 由程序按承载力需求反推；填了实际配筋就按实配算裂缝与刚度（更接近实际）。型钢截面下这一栏与构造参数整块收起。</td></tr>
+  <tr><td>构造参数</td><td>保护层 c、箍筋直径与间距、纵筋直径 → 决定 h₀、配箍量与裂缝计算参数。</td></tr>
+  <tr><td>支座承压长度 a</td><td>木材横纹承压专用：σ<sub>c,90</sub> = R /(b·a)。填<b>支承面沿梁轴方向的长度</b>（木方宽、垫板长、砌体支承长），不是梁宽。填 0 时这一行不出（程序不拿梁宽顶替）。混凝土／钢材不读此值。</td></tr>
+</table>
+
+<h3>钢构件专项参数（混凝土／木材忽略这三项）</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th>含义</th></tr>
+  <tr><td>侧向支承间距 l₁</td><td>受压翼缘侧向支承点间距，用于整体稳定 φ<sub>b</sub>。<b>填 0 表示跨内无侧向支承、按跨长取</b>（偏保守）。</td></tr>
+  <tr><td>受压翼缘有密铺板</td><td>勾上按 GB 50017 6.2.1 <b>免验整体稳定</b>（楼板或密铺木方与受压翼缘牢固相连）。</td></tr>
+  <tr><td>φ<sub>b</sub> 手填</td><td>填 0 由程序自动算（工字形走附录 C.0.1；矩形／箱形按弹性临界弯矩近似；圆形等标"未验算"）；填大于 0 的值则直接采用，用于手算复核。</td></tr>
+  <tr><td>钢梁挠度 L/n</td><td>挠度限值 [v] = L/n。按表 B.1.1：主梁 400、抹灰顶棚次梁 350、其他梁 250。默认 400。</td></tr>
+</table>
+
+<h3>施工阶段（工况）与作用</h3>
+<div class="box">
+  <b>口径：一个工况 = 一个施工阶段。</b>例如「阶段1 钢筋绑扎前」和「阶段2 混凝土浇筑前」各自建一个工况；同一阶段里的自重、施工荷载、浇筑荷载都录在这一个工况内，<b>不同阶段的同类作用数值可以不同</b>（阶段1 自重 100、阶段2 自重 150）。<b>阶段之间不叠加</b>：程序分别算各自的内力，结果分行并列，不做"下一阶段在上一阶段基础上再加"的累加。
+</div>
+<table>
+  <tr><th style="width:24%">要素</th><th>含义与取值要点</th></tr>
+  <tr><td>工况名称</td><td>名字就是键，建议按施工阶段写（"阶段1 钢筋绑扎前"）。工况列表里每条后面显示 <b>· N 条作用</b>，一眼看出哪个阶段录漏了。</td></tr>
+  <tr><td>荷载形式</td><td>均布、集中、集中弯矩、三角形分布、梯形分布五种，按跨录入。施加在同一跨上的多条作用在「荷载图」里会分层画（见第 4 节）。</td></tr>
+  <tr><td>作用类型</td><td>永久／可变／偶然／地震。</td></tr>
+  <tr><td>作用分类</td><td>决定组合时取哪一档 ψ：结构自重、施工时人员机具自重、混凝土浇筑荷载、施工人员集中荷载、风、雪、温度（永久／可变部分）、支座沉降、地震等。<b>组合系数与 ψ 默认值就按这一列分派</b>，选错分类比数值填错更难发现。</td></tr>
+  <tr><td>主导项</td><td>勾选标记"主导可变作用"。<b>全梁只允许一类</b>主导可变作用：勾上之后，这一分类在各跨的那条作用都按主导项取 γ<sub>Q</sub>（不乘 ψ<sub>c</sub>）；再勾另一类会自动取消原来那类。</td></tr>
+  <tr><td>数值与位置</td><td>均布/三角形/梯形填大小与起终点（m）；集中荷载填大小与位置（m）；支座沉降填沉降量（mm）；温度填顶温与底温（温差）。</td></tr>
+  <tr><td>跨号</td><td><b>从 1 开始</b>，与左栏、结构定义、计算书一致。</td></tr>
+  <tr><td>继承上一阶段</td><td>把工况列表里前一个阶段的作用<b>整份复制</b>到当前阶段，<b>追加不覆盖</b>。复制完记得把有变化的作用改成该阶段的累计值（自重 100 → 150）。</td></tr>
+  <tr><td>阶段荷载对照表</td><td>窗口下方常显的只读表：按「阶段 × 作用分类」列出该阶段内的作用合计（同分类多条相加）、相对上一阶段的 <b>Δ</b>，并用 ★ 标出该阶段的主导可变作用。<b>这是录入值的对照，不是计算结果</b>——用它检查"累计值有没有改对"。</td></tr>
+</table>
+
+<h3>作用组合</h3>
+<div class="box">
+  <b>组合从属于某一个工况（施工阶段）</b>，只在这个阶段内部给各类作用分配 γ<sub>G</sub>／γ<sub>Q</sub>／γ<sub>L</sub>／ψ<sub>c</sub>，<b>不跨工况叠加</b>。同一阶段可以建多条组合（基本组合做承载力、标准/准永久组合做变形与裂缝），包络取这些组合的内力 max／min。
+</div>
+<table>
+  <tr><th style="width:24%">要素</th><th>含义与取值要点</th></tr>
+  <tr><td>组合类型</td><td>基本／偶然（承载能力）、标准／频遇／准永久（正常使用），决定套 GB 55001-2021 第 2.4.6 条哪一条式子。</td></tr>
+  <tr><td>所属工况</td><td><b>必填</b>。组合只作用于这个阶段。</td></tr>
+  <tr><td>系数</td><td>γ<sub>G</sub>、γ<sub>Q</sub>、γ<sub>L</sub> 与 ψ<sub>c</sub>、ψ<sub>f</sub>、ψ<sub>q</sub>。<b>ψ 默认值按作用分类自动带出</b>（可逐条改，显式填的值优先）。</td></tr>
+  <tr><td>主导可变作用</td><td>全梁一类，但它<b>可以分布在不同的跨</b>；这些跨内该分类都按主导项取 γ<sub>Q</sub>，其余可变作用取 γ<sub>Q</sub>·ψ<sub>c</sub>。若不同跨需要不同主导项，就分别建多条组合（如「活载主导」「风载主导」），结果自动取包络。</td></tr>
+  <tr><td>确认组合</td><td>行末按钮。按当前系数把该阶段内各条作用换算成<b>等效作用</b>并存入这条组合，随后自动重算一次。<b>它不等于工具栏的【计算】</b>——整梁计算仍在主界面顶部。</td></tr>
+  <tr><td>清理失效组合</td><td>所属工况已被删除（或没绑工况）的组合不会参与计算，状态列会标「组合失效（原工况已删除）」，窗口顶部另有孤儿提示条；点这个按钮一次清掉。</td></tr>
+</table>
+
+<h2 id="tabs"><span class="no">4</span>八个页签分别看什么</h2>
+
+<table>
+  <tr><th style="width:16%">页签</th><th>内容与用法</th></tr>
+  <tr><td><b>计算结果</b></td><td>当前口径下的极值汇总表：类型（单工况／组合）、工况·组合、M⁺max、M⁻min、Vmax、Vmin、δmax。表格第二行蓝字写着"当前口径：…"。要判"谁控制设计"就看这张表。</td></tr>
+  <tr><td><b>内力图</b></td><td>两张图：<b>弯矩图 (Moment Diagram)</b> 与 <b>剪力图 (Shear Diagram)</b>，图题下副标题带当前口径。<b>弯矩按受拉侧画</b>——正弯矩（下缘受拉）画在梁轴线下方，负弯矩在上方；<b>正剪力以使梁截面顺时针旋转为正</b>，画在轴线上方。</td></tr>
+  <tr><td><b>荷载图</b></td><td>该口径下梁上实际施加的荷载。顶部口径条写三件事：当前口径、<b>逐跨条数</b>（第1跨 n 条／第2跨 n 条…）、荷载性质注脚（组合→"已乘 γ／ψ 的等效荷载"；原始作用→"未乘分项系数"；阶段包络→"图中为该阶段的原始作用，内力取该阶段各组合的 max／min"）。<b>同一跨有多条作用时分层画</b>：正荷载都在梁上方，按录入顺序自下而上依次间隔；负荷载都在下方，同样按顺序往下排开——不再挤成一团。</td></tr>
+  <tr><td><b>内力表</b></td><td>逐截面的 N／V／M／δ 数值表，可复制到 Excel 复核。同样只列当前口径那一份。</td></tr>
+  <tr><td><b>包络图</b></td><td>下拉三选一：<b>弯矩包络／剪力包络／挠度包络</b>，都是"当前口径下全部组合逐点取 max／min"。弯矩包络沿用受拉侧画法（正弯矩在下）。看设计取哪条边界，不必逐组合翻图。</td></tr>
+  <tr><td><b>规范验算</b></td><td>逐跨列出 验算项目／类别／位置／规范条款／控制组合／需求值／抗力值／利用率／结论／备注（混凝土这列是配筋建议）。<b>行按材质分派</b>：混凝土是配筋+受剪+裂缝+挠度，钢材是抗弯+抗剪+整稳+挠度，木材是抗弯+顺纹抗剪+横纹承压+挠度。利用率 ≤80% 绿、80~100% 琥珀、>100% 红并整行标红。</td></tr>
+  <tr><td><b>应力图</b></td><td>先选跨度，再看三条曲线：法向应力（正应力沿梁高分布）、法向应力沿梁长、剪切应力。混凝土多一张<b>开裂后非线性应力</b>（需要受压区高度与受拉钢筋），钢／木自动收起这一页、选中页自动跳到下一页不留空白。</td></tr>
+  <tr><td><b>影响线</b></td><td>填"目标截面位置 (m)"，给出该截面的<b>弯矩影响线</b>与<b>剪力影响线</b>（单位移动荷载）。用来判断活载该布置在哪几跨、也能反查"我布置的是不是最不利"。与结果口径无关。</td></tr>
+</table>
+
+<p>内力图的画法与口径（图为演示工程，口径＝阶段1·原始作用）：</p>
+<figure>
+  <img src="ui-diagram.png" alt="内力图页签：弯矩图正弯矩画在梁轴线下方，剪力图正剪力画在上方，副标题写当前口径">
+  <figcaption>弯矩图副标题写"受拉侧画法：正弯矩（下缘受拉）在梁轴线下方，负弯矩（上缘受拉）在上方｜口径：…"；剪力图副标题写"正剪力＝使梁截面顺时针转动，画在梁轴线上方｜口径：…"。注意纵轴是按"受拉侧"反向排布的，刻度上的负号是坐标方向造成的，不是算错。</figcaption>
+</figure>
+
+<p>荷载图的分层与口径条：</p>
+<figure>
+  <img src="ui-load.png" alt="荷载图页签：顶部口径条写当前口径、逐跨条数与荷载性质，梁上分层绘制荷载">
+  <figcaption>顶部一行读三件事：<b>当前口径</b>（这里是"阶段1 钢筋绑扎前·原始作用（未乘分项系数）"）、<b>共几条、分布在哪几跨</b>、<b>荷载性质注脚</b>。同一跨若有多条作用，正荷载在梁上方自下而上分层、负荷载在下方依次排开，先录入的在下（上），后录入的往上（下）叠。</figcaption>
+</figure>
+
+<h2 id="model"><span class="no">5</span>计算模型与公式</h2>
+
+<table>
+  <tr><th style="width:22%">项目</th><th>说明</th></tr>
+  <tr><td>内力求解</td><td>平面杆系矩阵位移法：每跨划分单元，支座条件由边界（铰支／固结／自由／弹簧）施加；逐跨不同截面按各自 EI 组装刚度矩阵。均布等跨等经典情形与三弯矩法闭式解一致，可作校核。</td></tr>
+  <tr><td>挠度</td><td>单位荷载法（虚功）逐点积分得到挠曲线；报告里的"最大挠度"取当前口径下的最大值。</td></tr>
+  <tr><td>包络</td><td class="kv">M_env(x) = max／min { M_i(x) }，i 取当前口径内的全部结果</td></tr>
+  <tr><td>正截面受弯（混凝土）</td><td>GB 50010 6.2：α₁f<sub>c</sub>bx = f<sub>y</sub>A<sub>s</sub>，M ≤ α₁f<sub>c</sub>bx(h₀ − x/2)，同时校核最小配筋率 ρ<sub>min</sub>；正、负弯矩各一行。</td></tr>
+  <tr><td>斜截面受剪（混凝土）</td><td>GB 50010 6.3：V ≤ 0.7f<sub>t</sub>bh₀ + f<sub>yv</sub>A<sub>sv</sub>h₀/s，配箍量取自【截面定义】的箍筋参数。</td></tr>
+  <tr><td>裂缝（混凝土）</td><td>GB 50010 7.1：w<sub>max</sub> = α<sub>cr</sub>ψσ<sub>sk</sub>(1.9c + 0.08d<sub>eq</sub>/ρ<sub>te</sub>)/E<sub>s</sub>，按<b>准永久组合</b>计算；没建准永久组合时用标准组合近似，并在页签里注明。</td></tr>
+  <tr><td>挠度（混凝土）</td><td>GB 50010 3.4：按准永久组合、考虑开裂影响的刚度 B<sub>s</sub>，再按长期刚度折减；限值按跨度分档 <span class="kv">L ≤ 7 m → L/200，L > 7 m → L/250</span>。</td></tr>
+  <tr><td>钢梁抗弯／抗剪</td><td>GB 50017 6.1：σ = M/(γ<sub>x</sub>W) ≤ f；τ：工字／箱形取腹板 τ = V/(h<sub>w</sub>t<sub>w</sub>)，其余按 1.5V/A（偏保守）≤ f<sub>v</sub>。</td></tr>
+  <tr><td>钢梁整体稳定</td><td>GB 50017 6.2.2：σ = M/(φ<sub>b</sub>W) ≤ f。φ<sub>b</sub> 三条路：工字形按<b>附录 C.0.1</b>；<b>矩形／闭口箱形按弹性临界弯矩近似</b> M<sub>cr</sub> = (π/l₁)·√(E·I<sub>y</sub>·G·J) 折算；其余截面（圆管等）标"未验算"。受压翼缘有密铺板时按 6.2.1 免验，也可手填 φ<sub>b</sub>。后两条属近似，重要工程宜手算复核。</td></tr>
+  <tr><td>钢梁挠度</td><td>[v] = L/n，n 按表 B.1.1（主梁 400、抹灰顶棚次梁 350、其他梁 250），默认 400。</td></tr>
+  <tr><td>木梁</td><td>GB 50005 5.2：σ<sub>m</sub> = M/W ≤ f<sub>m</sub>、τ = 1.5V/A ≤ f<sub>v</sub>、支座横纹承压 σ<sub>c,90</sub> = R/(b·a) ≤ f<sub>c,90</sub>（取"局部／齿面"档）。强度与 E 全部来自 JGJ 162-2008 表 A.3.1-3。</td></tr>
+  <tr><td>木梁挠度</td><td>程序统一取 <span class="kv">L/400</span>，验算行备注里会写明分母；与你项目自定的口径不同时，按需求值／抗力值自行复核。</td></tr>
+</table>
+
+<h2 id="case"><span class="no">6</span>完整算例：三跨 6 m 连续梁</h2>
+
+<p>算例：<b>三跨等跨、每跨 6.0 m、端支座铰接、中间支座连续；截面 250×500、C30、主筋 HRB400；分两个施工阶段录入（阶段1 钢筋绑扎前 q = 20 kN/m，阶段2 混凝土浇筑前 q = 28 kN/m，均为三跨满布）。</b>这组数可以直接用等跨连续梁系数表手算核对，是验证建模是否正确的标准动作。</p>
+
+<h3>第 1 步：建模</h3>
+<ol>
+  <li>截面：矩形 250×500 mm（保护层 35 mm → h₀ ≈ 465 mm），应用到全部 3 跨；材料：C30（f<sub>c</sub> = 14.3 N/mm²、E<sub>c</sub> = 3.0×10⁴ N/mm²，随等级自动填）。先定材料再定截面，两个下拉都在「一、截面与材料」里。</li>
+  <li>结构：跨数 3，重建后把跨度改成 6.0 / 6.0 / 6.0 m；端支座铰接、中间支座连续。</li>
+  <li>施工阶段：新建工况「阶段1 钢筋绑扎前」，三跨各加一条均布永久作用 q = 20 kN/m（作用分类选"结构自重"）；再新建「阶段2 混凝土浇筑前」，用<b>继承上一阶段</b>把三条作用复制过来，把 q 改成 28 kN/m（分类可改成"混凝土浇筑荷载"或保留自重，按你的口径）。</li>
+  <li>阶段荷载对照表核对：两行、每行 3 条、合计 60 与 84，Δ 一列显示 +24。</li>
+  <li>组合：给阶段1 建一条基本组合（γ<sub>G</sub> = 1.3）和一条准永久组合，各点一次<b>确认组合</b>；阶段2 同样。</li>
+  <li>结果口径：结果阶段选「阶段1 钢筋绑扎前」，结果条目选「原始作用（未乘分项系数）」，点顶部【计算】。</li>
+</ol>
+
+<h3>第 2 步：手算对照（阶段1，三跨等跨满布均布）</h3>
+<table>
+  <tr><th>量</th><th>系数</th><th>本例数值（q = 20 kN/m，L = 6 m）</th></tr>
+  <tr><td>支座反力</td><td class="kv">0.4qL / 1.1qL / 1.1qL / 0.4qL</td><td>48 / 132 / 132 / 48 kN</td></tr>
+  <tr><td>内支座弯矩</td><td class="kv">−0.1qL²</td><td>−72.0 kN·m</td></tr>
+  <tr><td>端跨跨中正弯矩</td><td class="kv">+0.08qL²</td><td>+57.6 kN·m</td></tr>
+  <tr><td>中间跨跨中正弯矩</td><td class="kv">+0.025qL²</td><td>+18.0 kN·m</td></tr>
+  <tr><td>最大剪力</td><td class="kv">1.1qL</td><td>132 kN</td></tr>
+  <tr><td>最大挠度</td><td class="kv">0.677qL⁴/(100EI)</td><td>EI = 3.0×10⁴ × 2.604×10⁹ = 7.81×10¹³ N·mm² → 约 2.25 mm</td></tr>
+</table>
+
+<div class="box">
+  <b>怎么用这张表验收软件？</b>在「原始作用」口径下，「计算结果」应给出 <span class="kv">|M|max = 72.0 kN·m</span>、<span class="kv">|V|max = 132 kN</span>、<span class="kv">δmax ≈ 2.25 mm</span>；「内力表」两个内支座弯矩都是 −72.0。数值对不上，先查支座约束（是否被当成固结）、跨度单位（m/mm）、荷载是否满布、以及口径是否选错了阶段。
+</div>
+
+<h3>第 3 步：看规范验算</h3>
+<p>把结果条目切到该阶段的<b>基本组合</b>（不要停在"原始作用"，那一档会清表并提示）。截面 250×500 承受约 93.6 kN·m（= 72 × 1.3），按 0.9f<sub>y</sub>h₀ 粗估需 A<sub>s</sub> ≈ 620 mm²，即 3Φ18（763 mm²）量级；页签会给出正式配筋建议、利用率，以及裂缝与挠度是否满足。<b>粗估只用来判断数量级，正式数值以页签为准。</b></p>
+
+<h3>第 4 步：改一处，看连锁反应</h3>
+<table>
+  <tr><th style="width:34%">改动</th><th>会连带变什么</th></tr>
+  <tr><td>端支座由铰接改固结</td><td>端支座出现负弯矩、端跨跨中正弯矩下降（本例约从 57.6 降到 40 左右），配筋重心向支座转移。选错约束是这类计算最常见的错误。</td></tr>
+  <tr><td>跨度 6.0 → 7.0 m</td><td>M ∝ L²（+36%）、挠度 ∝ L⁴（+85%），挠度往往先不满足，需要加高截面。</td></tr>
+  <tr><td>把材料换成 Q355、截面选工字钢</td><td>验算行立刻变成抗弯／抗剪／整体稳定／挠度，配筋与裂缝消失；闸门会先检查截面与材料是否匹配。</td></tr>
+  <tr><td>阶段2 的 q 从 28 改到 40</td><td><b>只有阶段2 的结果变</b>，阶段1 一行不动——这正是"阶段独立、不叠加"的表现。别指望阶段2 的图里还能看到阶段1 的荷载。</td></tr>
+</table>
+
+<h3>第 5 步：出书</h3>
+<p>点 <code>导出计算书</code>，Word 里按材质给出五节：<b>一、工程参数</b>（逐跨跨长与截面，注明"材料全梁通用"）；<b>二、计算结果极值汇总</b>；<b>三、规范验算</b>（混凝土叫"规范验算与配筋建议"，钢／木按各自规范标题与表题）；<b>四、截面应力图</b>；<b>五、各工况/组合内力图</b>（弯矩图与剪力图按图插入）。计算书里的图是程序按当前工程直接出的；要附自己的构造图或节点详图，另存成图片插到文档后面即可。</p>
+
+<h2 id="trap"><span class="no">7</span>九个常见坑</h2>
+
+<ol>
+  <li><b>把两个施工阶段的作用塞进同一个工况</b>——那等于让程序把绑筋前和浇筑前的作用叠加在一起算，得到的是既不保守也不真实的组合。一个阶段一个工况。</li>
+  <li><b>建了组合但没点「确认组合」</b>——组合只是定义，没确认就没有等效作用，结果里不会出现它。改过系数要重新确认一次。</li>
+  <li><b>删了工况，组合成了孤儿</b>——失效组合不参与计算。看「状态」列与顶部橙条，点「清理失效组合」。</li>
+  <li><b>在「全部阶段」口径下看结果</b>——那是单工况与全部组合混排的汇总，容易被当成"某阶段的内力图"。看单阶段请在第一级下拉里选具体阶段。</li>
+  <li><b>改跨数后没重设作用</b>——重建会清空跨长与作用；不重建而从结构定义加跨，原来第 3 跨的集中荷载也不会自动挪位。改完逐阶段看「荷载图」。</li>
+  <li><b>支座约束随手选</b>——现浇连续梁端支座按固结还是铰接，端跨弯矩差 20% 以上；砖墙、独立柱支承按铰接更稳妥。</li>
+  <li><b>单位填错</b>——跨度填 mm（6000）会得到荒谬挠度；截面尺寸按米填（0.3/0.6）会被拦下并保留原截面，别以为是软件没反应。</li>
+  <li><b>型钢截面配混凝土</b>——闸门会拒绝；万一绕过去（老工程文件），「规范验算」只有一行"截面与材料匹配性 · 不匹配"，那不是算过了，是没算。</li>
+  <li><b>算完改了参数忘了点【计算】</b>——结果区保留的是上一次的数据，"规范验算"和计算书都取这份结果，会让计算书与实际参数不符。</li>
+</ol>
+
+<h2 id="code"><span class="no">8</span>与规范条文的对应</h2>
+
+<table>
+  <tr><th style="width:34%">规范／条文</th><th>程序落点</th></tr>
+  <tr><td>GB 55001-2021 第 2.4.6 条</td><td>作用组合的分项系数与组合值系数（基本／偶然／标准／频遇／准永久）</td></tr>
+  <tr><td>GB 50010-2010（2015 年版）6.2</td><td>正截面受弯承载力与配筋（正、负弯矩）</td></tr>
+  <tr><td>GB 50010-2010 6.3</td><td>斜截面受剪承载力（含配箍）</td></tr>
+  <tr><td>GB 50010-2010 3.4 / 表 3.4.3</td><td>挠度限值（L ≤ 7 m 取 L/200，L &gt; 7 m 取 L/250）与长期刚度折减</td></tr>
+  <tr><td>GB 50010-2010 7.1</td><td>裂缝宽度验算（准永久组合）</td></tr>
+  <tr><td>GB 50010-2010 4.1.4 / 4.1.5 / 4.2.3</td><td>混凝土强度、弹性模量、钢筋强度的等级表</td></tr>
+  <tr><td>GB 50010-2010 8.5 / 9.2</td><td>最小配筋率与构造配筋</td></tr>
+  <tr><td>GB 50017-2017 4.4.1 / 表 B.1.1</td><td>钢材强度设计值（牌号+板厚分档）与钢梁挠度限值</td></tr>
+  <tr><td>GB 50017-2017 6.1.1 / 6.1.3 / 6.2.1 / 6.2.2 / 附录 C.0.1</td><td>钢梁抗弯、抗剪、免验整稳的条件、整体稳定与 φ<sub>b</sub></td></tr>
+  <tr><td>GB 50005-2017 5.2.2 / 5.2.3 / 4.3.9</td><td>木梁抗弯、顺纹抗剪、支座横纹承压与挠度</td></tr>
+  <tr><td>JGJ 162-2008 表 A.3.1-3</td><td>木材强度设计值（f<sub>m</sub>／f<sub>c</sub>／f<sub>t</sub>／f<sub>v</sub>／横纹承压三档）与 E 的唯一来源</td></tr>
+  <tr><td>结构力学（矩阵位移法／三弯矩）</td><td>连续梁内力求解；等跨均布情形与闭式系数解一致</td></tr>
+</table>
+
+<p class="foot">本帮助随程序分发（<code>Help\beam\index.html</code>）。界面图为 uismoke 演示工程截取（三跨 5 m、逐跨变截面、Q355、两个施工阶段），参数是演示数据；读图请只关注结构与口径位置，数值以你自己工程为准。</p>
+
+</div>
+</body>
+</html>

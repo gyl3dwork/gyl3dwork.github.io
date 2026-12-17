@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>作业脚手架（双排落地式） · 帮助</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#5b6673; --line:#e3e8ef; --bg:#ffffff; --soft:#f6f8fb;
+    --accent:#2563eb; --ok:#12886a; --warn:#b4700a; --bad:#c02b2b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.75 "Microsoft YaHei","Segoe UI",system-ui,sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 32px 72px;}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:.2px}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  h2{font-size:17px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h2 .no{color:var(--accent);font-weight:700;margin-right:8px}
+  h3{font-size:14.5px;margin:20px 0 6px;color:#111827}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:3px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:var(--soft);font-weight:600;color:#374151;white-space:nowrap}
+  td.n{white-space:nowrap;color:var(--sub)}
+  code{background:#f1f4f8;border-radius:4px;padding:1px 5px;font-size:12.5px;
+       font-family:"Cascadia Mono",Consolas,monospace}
+  .box{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--soft);
+       border-radius:6px;padding:10px 14px;margin:14px 0}
+  .box.warn{border-left-color:var(--warn)}
+  .box.bad{border-left-color:var(--bad)}
+  .box b{color:#111827}
+  .tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:11.5px;line-height:19px;
+       background:#e8f0ff;color:var(--accent);vertical-align:2px}
+  .tag.ok{background:#e3f4ee;color:var(--ok)}
+  .tag.warn{background:#fdf0da;color:var(--warn)}
+  .tag.bad{background:#fbe6e6;color:var(--bad)}
+  figure{margin:16px 0}
+  figure img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+  figcaption{color:var(--sub);font-size:12px;margin-top:6px}
+  .kv{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;color:#0f172a}
+  .toc{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:var(--soft)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc ol{margin:6px 0 0 20px}
+  .foot{color:var(--sub);font-size:12px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>作业脚手架（双排落地式）</h1>
+<p class="lead">JGJ 130-2011 构造 6.1~6.7 节 + 计算 5.1、5.2 节 · 模块键 <code>WorkScaffold</code></p>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#scope">算什么、不算什么</a></li>
+    <li><a href="#map">界面地图</a></li>
+    <li><a href="#params">参数逐条说明</a></li>
+    <li><a href="#tabs">四个页签分别看什么</a></li>
+    <li><a href="#model">计算模型与公式</a></li>
+    <li><a href="#case">完整算例：从填参到出计算书</a></li>
+    <li><a href="#trap">八个常见坑</a></li>
+    <li><a href="#code">与规范条文的对应</a></li>
+  </ol>
+</div>
+
+<h2 id="scope"><span class="no">1</span>算什么、不算什么</h2>
+
+<p>双排落地作业架的传力链：<b>脚手板 → 横向水平杆 → 纵向水平杆 → 立杆 → 垫板 → 地基</b>，另有一条横向的稳定链：<b>连墙件 → 建筑结构</b>。本模块按 5.2 节逐杆件验算，并按 6.1~6.7 节做 17 项构造检查（含连墙件与剪刀撑的实际落位）。</p>
+
+<table>
+  <tr><th style="width:30%">计算内容</th><th>程序落点</th></tr>
+  <tr><td>作业层施工荷载叠加</td><td>行 1，Σq<sub>k</sub> ≤ 5.0 kN/m²（4.2.3）</td></tr>
+  <tr><td>纵向水平杆抗弯／挠度</td><td>行 2~3，三跨连续梁、跨 = 立杆纵距 l<sub>a</sub></td></tr>
+  <tr><td>横向水平杆抗弯／挠度</td><td>行 4~5，简支梁、跨 = 排距 l<sub>b</sub></td></tr>
+  <tr><td>水平杆与立杆连接抗滑</td><td>行 6，直角扣件 8.0 kN</td></tr>
+  <tr><td>立杆长细比</td><td>行 7，λ = l₀/i ≤ 210</td></tr>
+  <tr><td>立杆稳定（不组合风／组合风）</td><td>行 8~9，取两者较大值进后续</td></tr>
+  <tr><td>连墙件强度／稳定／扣件抗滑</td><td>行 10~12（"连墙件三算"）</td></tr>
+  <tr><td>立杆地基承载力</td><td>行 13，p<sub>k</sub> = N<sub>k</sub>/A<sub>p</sub> ≤ f<sub>g</sub></td></tr>
+  <tr><td>构造（17 项）</td><td>「构造检查」页签，三态胶囊：满足／提示／不满足</td></tr>
+</table>
+
+<div class="box warn">
+  <b>首版不做的事</b>
+  <ul>
+    <li><b>悬挑、附着升降、门洞</b>——只算双排落地式；悬挑架请用「型钢悬挑脚手架」模块（上部架体与本模块共用同一套参数与验算）。</li>
+    <li><b>卸荷（钢丝绳／斜撑）</b>——落地架不需要；悬挑架才有。</li>
+    <li><b>连墙件预埋件、抱柱件的锚固承载力</b>——只算连墙件杆件与扣件，预埋件由结构设计确认。</li>
+    <li><b>防雷、临时用电、消防</b>——属安全管理，不在计算范围。</li>
+  </ul>
+</div>
+
+<h2 id="map"><span class="no">2</span>界面地图</h2>
+
+<figure>
+  <img src="ui-overview.png" alt="作业脚手架界面">
+  <figcaption>左：四段参数面板（口径与架体几何／荷载与封闭状况／连墙件与地基／构造做法）。右：当前口径卡片 + 四个页签。默认工况 13 项全部满足，控制项为连墙件扣件抗滑 83.7%。</figcaption>
+</figure>
+
+<ul>
+  <li><b>顶部工具栏</b>：<code>计算</code>、<code>导出计算书</code>、<code>参数复位</code>、<code>帮助</code>。</li>
+  <li><b>当前口径卡片</b>：给出主规范、γ<sub>G</sub>/γ<sub>Q</sub>/γ<sub>0</sub>、立杆根数与排数、水平杆层数、剪刀撑道数、连墙件数量与间距、钢管总长。这一段就是计算书"布置概况"。</li>
+  <li><b>状态栏</b>：<span class="tag ok">全部满足</span> / <span class="tag bad">存在超限项</span> + 控制项 + 关键量（立杆 N、λ、φ、连墙件 N<sub>l</sub>、地基 f<sub>g</sub>）。</li>
+</ul>
+
+<h2 id="params"><span class="no">3</span>参数逐条说明</h2>
+
+<h3>一、口径与架体几何</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>工程类别</td><td class="n">房建工程</td><td>影响部分构造限值与荷载取值口径（房建／公路／铁路）。</td></tr>
+  <tr><td>立杆类型</td><td class="n">扣件式 φ48.3×3.6</td><td>扣件式、碗扣式、盘扣式。决定 A、i、W 与扣件抗滑限值（直角扣件 8.0 kN）。</td></tr>
+  <tr><td>立杆设置／双立杆折减 η／副立杆高度</td><td class="n">单立杆</td><td>双立杆（下部加强）时按 η 折减；一般 24 m 以下单立杆即可。</td></tr>
+  <tr><td>外径 D／壁厚 t</td><td class="n">48.3 / 3.6 mm</td><td>φ48.3×3.6：A = 506 mm²、i = 15.9 mm、W = 5.26×10³ mm³。用旧管 φ48×3.0 要改这里，别只改备注。</td></tr>
+  <tr><td>搭设高度 H</td><td class="n">24 m</td><td>分段搭设时填<b>本段</b>高度；H &gt; 24 m 必须用刚性连墙件，且构造要求更严。</td></tr>
+  <tr><td>搭设长度 L／双排宽度 B</td><td class="n">30 / 1.05 m</td><td>L 决定杆件数量与连墙件列数；<b>B 是排距 l<sub>b</sub></b>，同时影响横向水平杆跨度与脚手板宽度。</td></tr>
+  <tr><td>立杆纵距 l<sub>a</sub>／步距 h</td><td class="n">1.5 / 1.8 m</td><td>l<sub>a</sub> 是纵向水平杆跨度；h 是立杆计算长度基数（l₀ = k·μ·h）。</td></tr>
+  <tr><td>同时作业层数</td><td class="n">2</td><td>进 Σq<sub>k</sub> 判定（层数×2.0 ≤ 5.0）与立杆轴力。装修架常 2 层、结构架常 1 层。</td></tr>
+  <tr><td>剪刀撑布置</td><td class="n">间隔（两端各一道，中间按…）</td><td>24 m 以下可间隔设置、24 m 以上连续设置（6.6.3）。选"间隔"时程序按双数端部 + 中间均布算道数。</td></tr>
+</table>
+
+<h3>二、荷载与封闭状况</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>作业用途／脚手板类型</td><td class="n">结构／冲压钢脚手板</td><td>结构架 3.0 kN/m²、装修架 2.0 kN/m²；脚手板自重按类型取（木、竹串片、冲压钢、竹笆）。</td></tr>
+  <tr><td>基本风压 w₀／地面粗糙度</td><td class="n">0.3 kPa / B 类</td><td>按 GB 50009 取值；w<sub>k</sub> = μ<sub>z</sub>·μ<sub>s</sub>·w₀（默认 0.311 kN/m²）。</td></tr>
+  <tr><td>封闭状况／背靠结构／挡风系数 φ</td><td class="n">密目网 / 敞开 / 0.80</td><td>全封闭、半封闭、敞开；挡风系数直接决定 μ<sub>s</sub> 与风载。密目网全封闭时 φ 取 0.8 左右。</td></tr>
+</table>
+
+<h3>三、连墙件与地基</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>水平间距（跨）／竖向间距（步）</td><td class="n">3 跨 / 3 步</td><td>默认 4.50 × 3.60 m，覆盖面积 16.2 m²（≤40 m²）。间距一放大，N<sub>l</sub> 与抗滑立刻吃紧。</td></tr>
+  <tr><td>架体平面型式</td><td class="n">一字形</td><td>一字形／L 形／凹形等。转角处必须加设连墙件与横向斜撑，「构造检查」会核对转角端部的实际落位。</td></tr>
+  <tr><td>刚性连墙件</td><td class="n">按 H 自动要求</td><td>24 m 以上必须刚性（钢管+扣件、抱柱、预埋件）；柔性（钢丝绳+花篮螺栓）只允许 24 m 以下。</td></tr>
+  <tr><td>地基 f<sub>ak</sub>／回填土折减</td><td class="n">120 kPa</td><td>回填土按 f<sub>ak</sub>×0.4 折减；混凝土楼面填楼板允许使用荷载。</td></tr>
+  <tr><td>垫板 宽×长／厚度</td><td class="n">200×1500 / 50 mm</td><td>宽 ≥200、厚 ≥50、长 ≥2 跨（一般 1.5 m 长木垫板横铺）。</td></tr>
+</table>
+
+<h3>四、构造做法（构造检查用）</h3>
+<table>
+  <tr><th style="width:26%">参数</th><th style="width:13%">默认</th><th>含义与取值要点</th></tr>
+  <tr><td>扫地杆离底</td><td class="n">200 mm</td><td>纵横向扫地杆离底 ≤200 mm。</td></tr>
+  <tr><td>上栏杆高度／挡脚板高度</td><td class="n">1.2 / 180 mm</td><td>作业层防护：上栏杆 1.2 m、中栏杆 0.6 m、挡脚板 ≥180 mm。</td></tr>
+  <tr><td>内立杆净距</td><td class="n">按实填</td><td>内立杆与建筑结构边缘的净距，影响装修作业面与安全网封闭。</td></tr>
+</table>
+
+<h2 id="tabs"><span class="no">4</span>四个页签分别看什么</h2>
+
+<table>
+  <tr><th style="width:18%">页签</th><th>内容与用法</th></tr>
+  <tr><td><b>结构验算</b></td><td>13 行，列为 项目／依据／公式（代入数值）／需求值／限值／单位／利用率条形图／结论。点行可看备注里的推导（如 λ、φ、N<sub>l</sub> 的来源）。右上角 <code>筛选</code>／<code>列选择</code> 便于截图。</td></tr>
+  <tr><td><b>构造检查（17 项）</b></td><td>三态：<span class="tag ok">满足</span> <span class="tag warn">提示</span> <span class="tag bad">不满足</span>。「提示」= 不违规但现场容易走样（如连墙件贴近端部、剪刀撑未到底、转角缺横向斜撑），必须逐条落实；这一页的"实际情况"读的是真实落位计算结果，不是照抄参数。</td></tr>
+  <tr><td><b>布置图</b></td><td>平面布置：立杆网格、连墙件位置（含转角端部）、横向斜撑位置、剪刀撑投影。用于核对现场排架与计算模型是否一致。</td></tr>
+  <tr><td><b>材料数量</b></td><td>钢管（立杆／水平杆／剪刀撑分列）、扣件（直角／旋转／对接分类计数）、脚手板、挡脚板、密目网、垫板。钢管按 0.5 m 模数、6 m 母材统计长度。</td></tr>
+</table>
+
+<figure>
+  <img src="constructive.png" alt="构造检查页签">
+  <figcaption>「构造检查」页签：每条给出依据、要求值与实际情况，结论用三态胶囊。注意转角端部与横向斜撑是按平面型式真实落位算出来的，改架体平面型式后这里会跟着变。</figcaption>
+</figure>
+
+<h2 id="model"><span class="no">5</span>计算模型与公式</h2>
+
+<table>
+  <tr><th style="width:24%">项目</th><th>公式（程序实际代入形式）</th></tr>
+  <tr><td>作业层荷载</td><td class="kv">Σqk = 层数 × qk ≤ 5.0 kN/m²</td></tr>
+  <tr><td>纵向水平杆</td><td class="kv">三跨连续：M = 0.1·w·la²；f = 0.677·wk·la⁴/(100EI)，[f] = min(la/150, 10 mm)</td></tr>
+  <tr><td>横向水平杆</td><td class="kv">简支：M = w·lb²/8；f = 5·wk·lb⁴/(384EI)，[f] = min(lb/150, 10 mm)</td></tr>
+  <tr><td>扣件抗滑</td><td class="kv">R = 1.1·w·la ≤ 8.0 kN（直角扣件）</td></tr>
+  <tr><td>立杆长细比</td><td class="kv">λ = l0/i，l0 = k·μ·h（验算长细比时 k 取 1）；λ ≤ 210</td></tr>
+  <tr><td>立杆轴力</td><td class="kv">N = 1.2(ΣNgk) + 1.4·ΣNqk；组合风时另加 1.4×0.6×Nwk</td></tr>
+  <tr><td>立杆稳定</td><td class="kv">γ0·N/(φ·Aeff) ≤ f；组合风：γ0·[N/(φ·Aeff) + Mw/W] ≤ f<br>Mw = 0.85×1.4·wk·la·h²/10</td></tr>
+  <tr><td>连墙件轴力</td><td class="kv">Nl = Nlw + N0，N0 = 3.0 kN（双排）；Nlw = 1.4·wk·Aw</td></tr>
+  <tr><td>连墙件强度／稳定</td><td class="kv">Nl/Ac ≤ 0.85f；Nl/(φA) ≤ 0.85f（计算长度 0.6 m）</td></tr>
+  <tr><td>连墙件扣件抗滑</td><td class="kv">Nl ≤ 单扣件 8.0 kN；超过时按双扣件 2×8.0×0.75 = 12.0 kN</td></tr>
+  <tr><td>地基</td><td class="kv">pk = Nk/Ap ≤ fg（垫板面积）</td></tr>
+</table>
+
+<h2 id="case"><span class="no">6</span>完整算例：从填参到出计算书</h2>
+
+<p>默认参数：房建工程、扣件式 φ48.3×3.6、H = 24 m、L = 30 m、B = 1.05 m、l<sub>a</sub> = 1.5 m、h = 1.8 m、2 个作业层、连墙件 3 跨×3 步（4.50×3.60 m）、f<sub>ak</sub> = 120 kPa。</p>
+
+<h3>第 1 步：看布置量（口径卡）</h3>
+<p><span class="kv">立杆 42 根（每排 21 根）| 水平杆 14 层 | 剪刀撑/斜撑 5 道（单幅 6 m）| 连墙件 56 个（水平 8 列 × 竖向 7 排，4.50 × 3.60 m）| 钢管约 3029 m（立杆 1008 + 水平杆 1457 + 剪刀撑 339）</span></p>
+<p>这组数先和现场对一遍：42 根立杆意味着 20 个 1.5 m 纵距 + 端部余量；56 个连墙件意味着 8 列 × 7 排。对不上说明 L、H 或间距填错了。</p>
+
+<h3>第 2 步：读关键行</h3>
+<table>
+  <tr><th>#</th><th>项目</th><th>需求值</th><th>限值</th><th>利用率</th><th>结论</th></tr>
+  <tr><td>1</td><td>作业层施工荷载叠加（2 层 × 2.0）</td><td>4.00 kN/m²</td><td>5</td><td>80.0%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>4</td><td>横向水平杆抗弯</td><td>124.13 N/mm²</td><td>205</td><td>60.6%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>7</td><td>立杆长细比（λ = 170）</td><td>170.29</td><td>210</td><td>81.1%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>8</td><td>立杆稳定（不组合风，N = 9.38 kN）</td><td>99.42 N/mm²</td><td>205</td><td>48.5%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>9</td><td>立杆稳定（组合风）</td><td>130.88 N/mm²</td><td>205</td><td>63.8%</td><td><span class="tag ok">满足</span></td></tr>
+  <tr><td>12</td><td>连墙件扣件抗滑（Nl = 10.04 kN）</td><td>10.04 kN</td><td>12</td><td><b>83.7%</b></td><td><span class="tag ok">满足（控制项）</span></td></tr>
+  <tr><td>13</td><td>立杆地基承载力</td><td>24.3 kPa</td><td>120</td><td>20.3%</td><td><span class="tag ok">满足</span></td></tr>
+</table>
+
+<p><b>控制项为什么是连墙件扣件抗滑？</b>因为 N<sub>l</sub> = 10.04 kN 已经超过单扣件 8.0 kN，只能按双扣件 12.0 kN 校核，余量只剩 16%。这也正是第 12 行的备注会写"须采用双扣件"的原因——<b>现场如果只拧一个扣件，这一行就不成立</b>。</p>
+
+<h3>第 3 步：改一处，看连锁反应</h3>
+<table>
+  <tr><th style="width:34%">改动</th><th>会连带变什么</th></tr>
+  <tr><td>连墙件 3 跨×3 步 → 2 跨×3 步</td><td>覆盖面积由 16.2 降到 10.8 m²，N<sub>l</sub> 明显下降，单扣件可能就够；连墙件数量上升，材料表跟着涨。这是最直接的解法。</td></tr>
+  <tr><td>同时作业层 2 → 3</td><td>Σq<sub>k</sub> = 6.0 &gt; 5.0，行 1 直接不满足；立杆 N 也上升。</td></tr>
+  <tr><td>步距 1.8 → 2.0 m</td><td>l₀ 变大，λ 由 170 升到约 189、稳定应力上升；作业架允许 2.0 m 一档，但余量会明显变薄。</td></tr>
+  <tr><td>封闭状况 密目网 → 全封闭</td><td>挡风系数与 μ<sub>s</sub> 上升，风载、组合风稳定、连墙件 N<sub>l</sub> 三项同时变大。</td></tr>
+  <tr><td>H 24 → 30 m</td><td>构造升级：必须刚性连墙件、剪刀撑连续设置；立杆轴力与材料量上升，双立杆可能需要启用。</td></tr>
+</table>
+
+<h3>第 4 步：出书</h3>
+<p>点 <code>导出计算书</code>：依据、布置概况、逐行验算、构造检查 17 项、材料表齐全。「布置图」页签的平面图会一并插入，评审看连墙件与转角斜撑的位置直接看这张图。</p>
+
+<h2 id="trap"><span class="no">7</span>八个常见坑</h2>
+
+<ol>
+  <li><b>连墙件只算一个扣件</b>——N<sub>l</sub> 超 8 kN 时必须双扣件（2×8.0×0.75），且两个扣件都要拧紧；漏了这一步等于高估承载力 50%。</li>
+  <li><b>24 m 以上还用柔性连墙件</b>——规范要求刚性。程序会按 H 自动提示，「构造检查」判不满足。</li>
+  <li><b>回填土不折减</b>——f<sub>ak</sub> 要 ×0.4，否则地基验算虚高（行 13 会假满足）。</li>
+  <li><b>剪刀撑"间隔"用在 24 m 以上</b>——24 m 以上必须连续设置（6.6.3），否则构造检查直接判不满足。</li>
+  <li><b>架体平面型式选一字形，实际是 L 形</b>——转角处连墙件与横向斜撑的落位会算错，「布置图」和现场对不上。有转角就改平面型式。</li>
+  <li><b>同时作业层数按"最多可能"填</b>——填 3 层往往直接顶满 5.0 kN/m²；应按实际同时作业层数，多工种交叉作业另行考虑。</li>
+  <li><b>用 φ48×3.0 旧管却按 48.3×3.6 算</b>——A、i、W 全变，承载力差 10% 以上。改管径要改参数，不能只改方案文字。</li>
+  <li><b>「构造检查」的"提示"当通过</b>——琥珀色是"不违规但易走样"，方案里要写明具体做法，否则现场十有八九省掉。</li>
+</ol>
+
+<h2 id="code"><span class="no">8</span>与规范条文的对应</h2>
+
+<table>
+  <tr><th style="width:34%">条文</th><th>程序落点</th></tr>
+  <tr><td>JGJ 130-2011 4.2.3</td><td>作业层施工荷载叠加（行 1）</td></tr>
+  <tr><td>JGJ 130-2011 5.1、5.2 节</td><td>纵向／横向水平杆、立杆稳定、连墙件三算（行 2~12）</td></tr>
+  <tr><td>JGJ 130-2011 表 5.1.7</td><td>扣件抗滑承载力（直角 8.0 kN、旋转 8.0、对接 3.2）</td></tr>
+  <tr><td>JGJ 130-2011 表 5.1.8 及注</td><td>受弯杆件挠度限值 min(l/150, 10 mm)</td></tr>
+  <tr><td>JGJ 130-2011 5.1.9</td><td>立杆长细比 λ ≤ 210</td></tr>
+  <tr><td>JGJ 130-2011 5.2.12 / 5.4.3</td><td>连墙件强度与稳定、N<sub>l</sub> = N<sub>lw</sub> + N<sub>0</sub></td></tr>
+  <tr><td>JGJ 130-2011 5.2.15 / 5.4.3-4</td><td>连墙件扣件抗滑、双扣件折减 0.75</td></tr>
+  <tr><td>JGJ 130-2011 5.5</td><td>立杆地基承载力 p<sub>k</sub> ≤ f<sub>g</sub></td></tr>
+  <tr><td>JGJ 130-2011 6.1~6.7 节</td><td>构造检查 17 项（连墙件布置、剪刀撑、扫地杆、防护、垫板…）</td></tr>
+  <tr><td>JGJ 130-2011 6.6.3（图 6.6.3）</td><td>24 m 以下剪刀撑间隔设置、24 m 以上连续设置</td></tr>
+  <tr><td>GB 50009-2012 表 8.3.1 项次 33</td><td>μ<sub>stw</sub> 与挡风系数相关的体型系数取值</td></tr>
+</table>
+
+<p class="foot">本帮助随程序分发（<code>Help\workscaffold\index.html</code>）。算例数值与默认参数绑定，调整默认值后请同步更新本页。</p>
+
+</div>
+</body>
+</html>

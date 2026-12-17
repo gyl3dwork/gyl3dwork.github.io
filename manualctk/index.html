@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>ManualCTK 帮助</title>
+    <style>
+        :root { --accent: #2563eb; --ink: #1f2937; --sub: #5b6673; --line: #e3e8ef; }
+        * { box-sizing: border-box; }
+        body {
+            font: 14px/1.75 "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+            color: var(--ink); max-width: 820px; margin: 0 auto; padding: 34px 28px 64px;
+        }
+        h1 { font-size: 22px; margin: 0 0 6px; }
+        .lead { color: var(--sub); margin: 0 0 24px; font-size: 13.5px; }
+        .module {
+            display: block; padding: 14px 18px; margin-bottom: 10px;
+            border: 1px solid var(--line); border-left: 3px solid var(--accent);
+            border-radius: 6px; text-decoration: none; color: var(--ink);
+        }
+        .module:hover { background: #f6f8fb; }
+        .module h3 { margin: 0 0 4px; font-size: 15px; color: var(--accent); }
+        .module p { margin: 0; font-size: 13px; color: var(--sub); }
+        .module.todo { border-left-color: #cbd5e1; opacity: .75; pointer-events: none; }
+        .module.todo h3 { color: #64748b; }
+        .badge { font-size: 11.5px; border-radius: 999px; padding: 0 8px; margin-left: 6px;
+                 background: #e8f0ff; color: var(--accent); vertical-align: 2px; }
+        .badge.todo { background: #eef1f5; color: #64748b; }
+        .tip { margin-top: 26px; font-size: 12.5px; color: var(--sub); border-top: 1px solid var(--line); padding-top: 14px; }
+    </style>
+</head>
+<body>
+    <h1>ManualCTK 帮助</h1>
+    <p class="lead">左侧模块列表里选中模块后，点顶部工具条的「帮助」直接跳到该模块；这里也可以自己挑。</p>
+
+    <a class="module" href="cantileverscaffold/index.html">
+        <h3>型钢悬挑脚手架<span class="badge">已收录</span></h3>
+        <p>JGJ 130 第 5.6 节 + 6.10.5 锚固构造：型钢梁抗弯／稳定／挠度、锚固件、局部受压、卸荷储备，含完整算例与常见坑。</p>
+    </a>
+
+    <a class="module" href="formwork/index.html">
+        <h3>模板支架<span class="badge">已收录</span></h3>
+        <p>立杆稳定、水平杆与扣件、可调托座、构造要求与材料表。</p>
+    </a>
+
+    <a class="module" href="workscaffold/index.html">
+        <h3>双排落地作业脚手架<span class="badge">已收录</span></h3>
+        <p>纵向／横向水平杆、立杆稳定（组合风）、连墙件三算、构造检查与平面图。</p>
+    </a>
+
+    <a class="module" href="beam/index.html">
+        <h3>受弯构件<span class="badge">已收录</span></h3>
+        <p>连续梁／简支梁内力包络、配筋与裂缝。</p>
+    </a>
+
+    <p class="tip">
+        帮助内容是程序目录 <code>Help\&lt;模块&gt;\index.html</code> 下的静态网页，离线可用、随安装包一起升级；
+        本页是同一份手册的网页版。某模块还没写帮助时，点「帮助」会停在本页并在标题上标注「编写中」。
+        <br><a href="../index.html">← 返回 ManualCTK 主页</a>
+    </p>
+</body>
+</html>
